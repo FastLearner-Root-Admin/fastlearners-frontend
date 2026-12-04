@@ -256,6 +256,44 @@ export async function getLessonContentById(
 
 // Lesson Completion Check Endpoints
 
+export async function getLessonCheck(
+  lessonId: number,
+): Promise<LessonCheckResponse> {
+  try {
+    const res = await fetch(`/api/lessons/by-id/${lessonId}/check`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    if (res.status === 404 || res.status === 405) {
+      return await checkLessonGeneralExercises(lessonId);
+    }
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data.message || "Failed to check lesson completion",
+        content: null,
+        code: res.status,
+      };
+    }
+
+    return data as LessonCheckResponse;
+  } catch (err: any) {
+    return {
+      success: false,
+      message: err?.message || "Network error",
+      content: null,
+      code: 500,
+    };
+  }
+}
+
 export async function checkLessonOverview(
   lessonId: number,
 ): Promise<LessonCheckResponse> {

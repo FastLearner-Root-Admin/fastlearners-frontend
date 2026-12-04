@@ -59,6 +59,8 @@ export function normalizeLineBreaks(text: string): string {
     .replace(/\/n/g, "\n");
 }
 
+export const normalize = normalizeLineBreaks;
+
 export function parseLessonText(raw: string): TextSegment[] {
   if (!raw) return [];
   const normalized = normalizeLineBreaks(raw);
@@ -78,6 +80,21 @@ export function parseLessonText(raw: string): TextSegment[] {
     const afterOpen = input.slice(match.index + match[0].length);
     const closeTag = closeTagFor(tag);
     const closeIdx = afterOpen.indexOf(closeTag);
+
+    if (tag === "cc") {
+      if (closeIdx === -1) {
+        if (afterOpen) {
+          segments.push({ text: afterOpen, ...inherited, code: true });
+        }
+        return;
+      }
+      const codeBody = afterOpen.slice(0, closeIdx);
+      if (codeBody) {
+        segments.push({ text: codeBody, ...inherited, code: true });
+      }
+      parse(afterOpen.slice(closeIdx + closeTag.length), inherited);
+      return;
+    }
 
     if (closeIdx === -1) {
       parse(afterOpen, { ...inherited, ...tagToProps(tag) });

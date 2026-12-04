@@ -1,23 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import {
   AlertCircle,
   BookOpen,
+  CheckCircle2,
   ChevronRight,
   Clock,
   GraduationCap,
   Loader2,
+  Lock,
   PlayCircle,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { getSubjectsWithSlugs } from "@/lib/api/lessons";
 import type { TopicItem, TopicsByTerm } from "@/lib/types/lessons";
 import { cn } from "@/lib/utils";
+import { userHasRole } from "@/lib/utils/roles";
+import { useLessonCompletion } from "@/hooks/use-lesson-completion";
 import {
   Accordion,
   AccordionContent,
@@ -63,6 +68,20 @@ export function LessonsDashboard() {
   const { currentClass, currentTerm } = useAcademicContext();
   const { classDisplay, termDisplay } = useAcademicDisplay();
   const { user } = useAuthStore();
+  const isSuperAdmin = userHasRole(user, "superadmin");
+  const lockedParam = searchParams.get("locked");
+  const lockedToastShownRef = useRef(false);
+
+  useEffect(() => {
+    if (lockedParam === "true" && !lockedToastShownRef.current) {
+      lockedToastShownRef.current = true;
+      toast.warning("Complete previous lesson first", {
+        description: "Finish the previous lesson to unlock this topic.",
+      });
+    } else if (lockedParam !== "true") {
+      lockedToastShownRef.current = false;
+    }
+  }, [lockedParam]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingTopics, setIsLoadingTopics] = useState(false);
@@ -200,6 +219,131 @@ export function LessonsDashboard() {
     }
     setIsLoading(false);
   }, [currentClass, currentTerm]);
+
+  // Combine all term topics for parallel completion checks
+  const allTopics = useMemo<TopicItem[]>(() => {
+    if (!selectedSubjectTopics) return [];
+    return [
+      ...(selectedSubjectTopics.first_term || []),
+      ...(selectedSubjectTopics.second_term || []),
+      ...(selectedSubjectTopics.third_term || []),
+    ];
+  }, [selectedSubjectTopics]);
+
+  const { completionMap } = useLessonCompletion(allTopics);
+
+  const renderTermTopics = (termValue: string, topics: TopicItem[]) => {
+    if (!topics || topics.length === 0 || !selectedSubject?.slug) return null;
+
+    return (
+      <TabsContent value={termValue} className="space-y-3">
+        {topics.map((topic: TopicItem, index: number) => {
+          const isCompleted = Boolean(completionMap[topic.id]);
+          const prevTopicCompleted =
+            index === 0 ? true : Boolean(completionMap[topics[index - 1].id]);
+          const isLocked = !isSuperAdmin && index > 0 && !prevTopicCompleted;
+
+          return (
+            <TooltipProvider key={topic.id}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Card
+                    className={cn(
+                      "group border-2 bg-gradient-to-r from-background to-muted/30 transition-all duration-300",
+                      isLocked
+                        ? "cursor-not-allowed opacity-60"
+                        : "cursor-pointer hover:border-primary hover:shadow-lg",
+                    )}
+                    onClick={
+                      isLocked
+                        ? undefined
+                        : () =>
+                            router.push(
+                              `/dashboard/lessons/${selectedSubject.slug}/${topic.slug}`,
+                            )
+                    }
+                    aria-disabled={isLocked}
+                  >
+                    <CardContent className="responsive-padding">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="responsive-gap flex min-w-0 items-center">
+                          <div
+                            className={cn(
+                              "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors sm:size-12",
+                              isLocked
+                                ? "bg-muted text-muted-foreground"
+                                : isCompleted
+                                  ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"
+                                  : "bg-primary/10 text-primary group-hover:bg-primary/20",
+                            )}
+                          >
+                            {isLocked ? (
+                              <Lock className="size-4 sm:size-5" />
+                            ) : isCompleted ? (
+                              <CheckCircle2 className="size-4 sm:size-5" />
+                            ) : (
+                              <PlayCircle className="size-4 sm:size-5" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                              <Badge
+                                variant="outline"
+                                className="text-[10px] font-semibold sm:text-xs"
+                              >
+                                Week {topic.week}
+                              </Badge>
+                              <span className="text-[10px] text-muted-foreground sm:text-xs">
+                                Lesson {index + 1}
+                              </span>
+                            </div>
+                            <h3
+                              className={cn(
+                                "mt-1 break-words text-base font-semibold transition-colors sm:text-lg",
+                                !isLocked && "group-hover:text-primary",
+                              )}
+                            >
+                              {topic.topic}
+                            </h3>
+                            {isLocked && (
+                              <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground sm:hidden">
+                                <Lock className="size-3.5 shrink-0" />
+                                <span>Complete previous lesson first</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {isCompleted && (
+                            <CheckCircle2 className="size-5 text-green-600" />
+                          )}
+                          {isLocked ? (
+                            <div className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
+                              <Lock className="size-4" />
+                              <span>Complete previous lesson first</span>
+                            </div>
+                          ) : (
+                            <ChevronRight className="size-4 text-muted-foreground transition-all group-hover:translate-x-1 group-hover:text-primary sm:size-5" />
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>
+                    {isLocked
+                      ? "Complete previous lesson first"
+                      : "Click to start learning"}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          );
+        })}
+      </TabsContent>
+    );
+  };
 
   // Calculate topic counts
   const totalTopics =
@@ -469,175 +613,22 @@ export function LessonsDashboard() {
                   </TabsList>
 
                   {/* First Term */}
-                  {selectedSubjectTopics.first_term &&
-                    selectedSubjectTopics.first_term.length > 0 && (
-                      <TabsContent value="first_term" className="space-y-3">
-                        {selectedSubjectTopics.first_term.map(
-                          (topic: TopicItem, index: number) => (
-                            <TooltipProvider key={topic.id}>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Card
-                                    className={cn(
-                                      "group cursor-pointer border-2 bg-gradient-to-r from-background to-muted/30 transition-all duration-300 hover:border-primary hover:shadow-lg",
-                                    )}
-                                    onClick={() =>
-                                      router.push(
-                                        `/dashboard/lessons/${selectedSubject.slug}/${topic.slug}`,
-                                      )
-                                    }
-                                  >
-                                    <CardContent className="responsive-padding">
-                                      <div className="flex items-center justify-between">
-                                        <div className="responsive-gap flex items-center">
-                                          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/20 sm:size-12">
-                                            <PlayCircle className="size-4 sm:size-5" />
-                                          </div>
-                                          <div>
-                                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                              <Badge
-                                                variant="outline"
-                                                className="text-[10px] font-semibold sm:text-xs"
-                                              >
-                                                Week {topic.week}
-                                              </Badge>
-                                              <span className="text-[10px] text-muted-foreground sm:text-xs">
-                                                Lesson {index + 1}
-                                              </span>
-                                            </div>
-                                            <h3 className="mt-1 text-base font-semibold transition-colors group-hover:text-primary sm:text-lg">
-                                              {topic.topic}
-                                            </h3>
-                                          </div>
-                                        </div>
-                                        <ChevronRight className="size-4 text-muted-foreground transition-all group-hover:translate-x-1 group-hover:text-primary sm:size-5" />
-                                      </div>
-                                    </CardContent>
-                                  </Card>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Click to start learning</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          ),
-                        )}
-                      </TabsContent>
-                    )}
+                  {renderTermTopics(
+                    "first_term",
+                    selectedSubjectTopics.first_term,
+                  )}
 
                   {/* Second Term */}
-                  {selectedSubjectTopics.second_term &&
-                    selectedSubjectTopics.second_term.length > 0 && (
-                      <TabsContent value="second_term" className="space-y-3">
-                        {selectedSubjectTopics.second_term.map(
-                          (topic: TopicItem, index: number) => (
-                            <TooltipProvider key={topic.id}>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Card
-                                    className={cn(
-                                      "group cursor-pointer border-2 bg-gradient-to-r from-background to-muted/30 transition-all duration-300 hover:border-primary hover:shadow-lg",
-                                    )}
-                                    onClick={() =>
-                                      router.push(
-                                        `/dashboard/lessons/${selectedSubject.slug}/${topic.slug}`,
-                                      )
-                                    }
-                                  >
-                                    <CardContent className="responsive-padding">
-                                      <div className="flex items-center justify-between">
-                                        <div className="responsive-gap flex items-center">
-                                          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/20 sm:size-12">
-                                            <PlayCircle className="size-4 sm:size-5" />
-                                          </div>
-                                          <div>
-                                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                              <Badge
-                                                variant="outline"
-                                                className="text-[10px] font-semibold sm:text-xs"
-                                              >
-                                                Week {topic.week}
-                                              </Badge>
-                                              <span className="text-[10px] text-muted-foreground sm:text-xs">
-                                                Lesson {index + 1}
-                                              </span>
-                                            </div>
-                                            <h3 className="mt-1 text-base font-semibold transition-colors group-hover:text-primary sm:text-lg">
-                                              {topic.topic}
-                                            </h3>
-                                          </div>
-                                        </div>
-                                        <ChevronRight className="size-4 text-muted-foreground transition-all group-hover:translate-x-1 group-hover:text-primary sm:size-5" />
-                                      </div>
-                                    </CardContent>
-                                  </Card>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Click to start learning</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          ),
-                        )}
-                      </TabsContent>
-                    )}
+                  {renderTermTopics(
+                    "second_term",
+                    selectedSubjectTopics.second_term,
+                  )}
 
                   {/* Third Term */}
-                  {selectedSubjectTopics.third_term &&
-                    selectedSubjectTopics.third_term.length > 0 && (
-                      <TabsContent value="third_term" className="space-y-3">
-                        {selectedSubjectTopics.third_term.map(
-                          (topic: TopicItem, index: number) => (
-                            <TooltipProvider key={topic.id}>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Card
-                                    className={cn(
-                                      "group cursor-pointer border-2 bg-gradient-to-r from-background to-muted/30 transition-all duration-300 hover:border-primary hover:shadow-lg",
-                                    )}
-                                    onClick={() =>
-                                      router.push(
-                                        `/dashboard/lessons/${selectedSubject.slug}/${topic.slug}`,
-                                      )
-                                    }
-                                  >
-                                    <CardContent className="responsive-padding">
-                                      <div className="flex items-center justify-between">
-                                        <div className="responsive-gap flex items-center">
-                                          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/20 sm:size-12">
-                                            <PlayCircle className="size-4 sm:size-5" />
-                                          </div>
-                                          <div>
-                                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                              <Badge
-                                                variant="outline"
-                                                className="text-[10px] font-semibold sm:text-xs"
-                                              >
-                                                Week {topic.week}
-                                              </Badge>
-                                              <span className="text-[10px] text-muted-foreground sm:text-xs">
-                                                Lesson {index + 1}
-                                              </span>
-                                            </div>
-                                            <h3 className="mt-1 text-base font-semibold transition-colors group-hover:text-primary sm:text-lg">
-                                              {topic.topic}
-                                            </h3>
-                                          </div>
-                                        </div>
-                                        <ChevronRight className="size-4 text-muted-foreground transition-all group-hover:translate-x-1 group-hover:text-primary sm:size-5" />
-                                      </div>
-                                    </CardContent>
-                                  </Card>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Click to start learning</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          ),
-                        )}
-                      </TabsContent>
-                    )}
+                  {renderTermTopics(
+                    "third_term",
+                    selectedSubjectTopics.third_term,
+                  )}
 
                   {/* No topics message */}
                   {totalTopics === 0 && (

@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { StyledText } from "../StyledText";
 
 interface LessonSummaryApplicationProps {
   lesson: LessonContent;
@@ -196,7 +197,7 @@ export function LessonSummaryApplication({
           <CardContent className="space-y-4">
             <div className="prose prose-sm max-w-none dark:prose-invert">
               <p className="text-base leading-relaxed text-foreground">
-                {lesson.summary}
+                <StyledText text={lesson.summary} />
               </p>
               {/* Key Takeaways as bullets */}
               <ul className="mt-4 list-inside list-disc space-y-1">
@@ -245,7 +246,7 @@ export function LessonSummaryApplication({
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-base leading-relaxed text-foreground">
-              {lesson.application}
+              <StyledText text={lesson.application} />
             </p>
             {/* Real-world Examples */}
             <div>

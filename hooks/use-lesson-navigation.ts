@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { markLessonComplete } from "@/lib/api/lessons";
 import { useLessonsStore } from "@/lib/store/lessons";
 import { Concept, LessonContent } from "@/lib/types/lessons";
 import { SectionProgress } from "@/lib/types/progress";
@@ -128,7 +129,10 @@ export function useLessonNavigation({
           if (isNowComplete) {
             try {
               setIsRedirecting(true);
-              await fetchCompletionData(selectedLesson.id);
+              await Promise.allSettled([
+                markLessonComplete(selectedLesson.id),
+                fetchCompletionData(selectedLesson.id),
+              ]);
               setCelebrationShown(true);
               router.push(`/dashboard/lessons/completed/${selectedLesson.id}`);
             } catch (error) {

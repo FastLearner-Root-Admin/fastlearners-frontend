@@ -483,7 +483,7 @@ export function ExerciseCard({ exercise, index, onAnswer }: ExerciseCardProps) {
                   htmlFor={`ex-${exercise.id}-opt-${i}`}
                   className="min-w-0 flex-1 cursor-pointer break-words py-1 text-sm sm:text-base"
                 >
-                  {answer}
+                  <StyledText text={answer} />
                 </Label>
                 {isRevealed && isSelected && isCorrect && (
                   <CheckCircle2 className="size-4 text-green-600" />

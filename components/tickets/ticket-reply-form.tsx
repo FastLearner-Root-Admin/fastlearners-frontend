@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 
 const replySchema = z.object({
-  reply: z.string().min(1, "Reply cannot be empty"),
+  reply: z.string().trim().min(1, "Please enter a reply before sending."),
   attachments: z.any().optional(),
 });
 
@@ -43,11 +43,19 @@ export function TicketReplyForm({ ticketId, onSuccess, isAdmin = false }: Ticket
     },
   });
 
+  const replyValue = form.watch("reply");
+
   async function onSubmit(data: ReplyFormValues) {
+    const trimmedReply = data.reply.trim();
+    if (!trimmedReply) {
+      showApiToast("error", "Please enter a reply before sending.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     const formData = new FormData();
-    formData.append("reply", data.reply);
+    formData.append("message", trimmedReply);
     if (data.attachments && data.attachments.length > 0) {
       Array.from(data.attachments as FileList).forEach(file => {
         formData.append("attachments[]", file);
@@ -106,7 +114,7 @@ export function TicketReplyForm({ ticketId, onSuccess, isAdmin = false }: Ticket
             </FormItem>
           )}
         />
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || !replyValue?.trim()}>
           {isSubmitting ? (
             <>
               <Loader2 className="mr-2 size-4 animate-spin" />

@@ -28,6 +28,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { YouTubeEmbed } from "@/components/lessons/YouTubeEmbed";
+import { StyledText } from "@/components/lessons/StyledText";
 
 interface LessonOverviewProps {
   lesson: LessonContent;
@@ -205,7 +206,7 @@ export function LessonOverview({
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-lg leading-relaxed text-foreground">
-            {lesson.overview}
+            <StyledText text={lesson.overview} />
           </p>
 
           {/* Progress Context */}
@@ -357,7 +358,7 @@ export function LessonOverview({
                           </div>
                         </div>
                         <p className="mb-3 text-base leading-relaxed text-foreground">
-                          {objective.description}
+                          <StyledText text={objective.description} />
                         </p>
                         {objective.points.length > 0 && (
                           <div className="space-y-2">
@@ -387,7 +388,9 @@ export function LessonOverview({
                                     className="flex items-start gap-2 text-sm text-foreground"
                                   >
                                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-                                    <span>{point}</span>
+                                    <span>
+                                      <StyledText text={point} />
+                                    </span>
                                   </li>
                                 ))}
                               </ul>
@@ -444,7 +447,7 @@ export function LessonOverview({
                             </h4>
                           </div>
                           <p className="text-sm leading-relaxed text-muted-foreground">
-                            {description as string}
+                            <StyledText text={description as string} />
                           </p>
                           {/* Link to concept section - placeholder for now */}
                           <Button

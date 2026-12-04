@@ -4,6 +4,7 @@ import React from "react";
 
 import { cn } from "@/lib/utils";
 import {
+  normalizeLineBreaks,
   parseLessonText,
   splitFigureCaption,
 } from "@/lib/utils/lesson-text-parser";
@@ -22,15 +23,22 @@ const COLOR_CLASSES: Record<string, string> = {
 export function StyledText({ text, className }: StyledTextProps) {
   if (!text) return null;
   const segments = parseLessonText(text);
+  const isStandaloneCode = segments.length === 1 && Boolean(segments[0].code);
 
   return (
     <span className={cn("whitespace-pre-line", className)}>
       {segments.map((seg, i) => {
         if (seg.code) {
+          const isBlock = isStandaloneCode || seg.text.includes("\n");
           return (
             <code
               key={i}
-              className="my-0.5 inline-block rounded bg-slate-900 px-2 py-0.5 font-mono text-xs font-medium text-slate-50 shadow-sm dark:bg-slate-950 dark:text-slate-100 sm:text-sm"
+              className={cn(
+                "overflow-x-auto whitespace-pre bg-slate-900 font-mono text-xs font-medium text-slate-50 shadow-sm dark:bg-slate-950 dark:text-slate-100 sm:text-sm",
+                isBlock
+                  ? "my-2 block w-full rounded-lg px-3.5 py-2.5 leading-relaxed"
+                  : "my-0.5 inline-block max-w-full rounded px-2 py-0.5 align-middle",
+              )}
             >
               {seg.text}
             </code>
@@ -60,12 +68,13 @@ export function StyledText({ text, className }: StyledTextProps) {
 
 export function StyledReadText({ text, className }: StyledTextProps) {
   if (!text) return null;
+  const normalized = normalizeLineBreaks(text);
 
   // If the text starts with "Read:", bold just those characters including colon
-  if (/^Read:/i.test(text)) {
-    const colonIdx = text.indexOf(":") + 1;
-    const prefix = text.slice(0, colonIdx); // "Read:"
-    const rest = text.slice(colonIdx); // " ..."
+  if (/^Read:/i.test(normalized)) {
+    const colonIdx = normalized.indexOf(":") + 1;
+    const prefix = normalized.slice(0, colonIdx); // "Read:"
+    const rest = normalized.slice(colonIdx); // " ..."
     return (
       <span className={className}>
         <strong className="font-bold">{prefix}</strong>
@@ -74,7 +83,7 @@ export function StyledReadText({ text, className }: StyledTextProps) {
     );
   }
 
-  return <StyledText text={text} className={className} />;
+  return <StyledText text={normalized} className={className} />;
 }
 
 /**

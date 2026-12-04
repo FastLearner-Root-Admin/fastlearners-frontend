@@ -1,4 +1,11 @@
 import { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { UPSTREAM_BASE } from "@/lib/api/client";
+import { AUTH_EXPIRES_COOKIE, AUTH_TOKEN_COOKIE } from "@/lib/server/cookie-constants";
+import { findTopicTermContext } from "@/lib/utils/lesson-topics";
+import { userHasRole } from "@/lib/utils/roles";
 
 import {
   Breadcrumb,
@@ -39,6 +46,79 @@ export async function generateMetadata({
   const subject = formatSlug(subjectSlug);
   const topic = formatSlug(topicSlug);
 
+  // URL guard: lock lessons until previous prerequisite lesson is completed
+  let shouldRedirectLocked = false;
+  try {
+    const cookieStore = cookies();
+    const token = cookieStore.get(AUTH_TOKEN_COOKIE)?.value;
+    const expiresStr = cookieStore.get(AUTH_EXPIRES_COOKIE)?.value;
+    const expiresAt = expiresStr ? parseInt(expiresStr, 10) : 0;
+
+    if (token && (!expiresAt || Date.now() < expiresAt)) {
+      const headers = {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+
+      const [profileRes, topicsRes] = await Promise.all([
+        fetch(`${UPSTREAM_BASE}/profile`, { headers, cache: "no-store" }),
+        fetch(`${UPSTREAM_BASE}/lessons/${subjectSlug}`, {
+          headers,
+          cache: "no-store",
+        }),
+      ]);
+
+      const profileData = profileRes.ok ? await profileRes.json() : null;
+      const isSuperAdmin = userHasRole(
+        profileData?.content?.user,
+        "superadmin",
+      );
+
+      if (!isSuperAdmin && topicsRes.ok) {
+        const topicsData = await topicsRes.json();
+        const context = findTopicTermContext(
+          topicsData?.content?.topics,
+          topicSlug,
+        );
+
+        if (context && context.topicIndex > 0) {
+          const prevTopic = context.termTopics[context.topicIndex - 1];
+          let checkRes = await fetch(
+            `${UPSTREAM_BASE}/lessons/${prevTopic.id}/check`,
+            { headers, cache: "no-store" },
+          );
+
+          if (checkRes.status === 404 || checkRes.status === 405) {
+            checkRes = await fetch(
+              `${UPSTREAM_BASE}/lessons/check/general-exercises/${prevTopic.id}`,
+              { headers, cache: "no-store" },
+            );
+          }
+
+          if (checkRes.ok) {
+            const checkData = await checkRes.json();
+            const isPrevCompleted = Boolean(
+              checkData?.content?.check?.is_completed ??
+                checkData?.content?.is_completed ??
+                false,
+            );
+            if (!isPrevCompleted) {
+              shouldRedirectLocked = true;
+            }
+          } else if (checkRes.status === 400) {
+            shouldRedirectLocked = true;
+          }
+        }
+      }
+    }
+  } catch {
+    // Allow page to render if prerequisite verification encounters a transient network error
+  }
+
+  if (shouldRedirectLocked) {
+    redirect(`/dashboard/lessons?subject=${encodeURIComponent(subjectSlug)}&locked=true`);
+  }
+
   return {
     title: `${subject} - ${topic} | Lesson`,
     description: `Learn about ${topic} in ${subject}. Explore concepts, examples, and exercises to master the topic.`,
@@ -75,6 +155,79 @@ export default async function LessonPage({
   const [subjectSlug, topicSlug] = slug;
   const subject = formatSlug(subjectSlug);
   const topic = formatSlug(topicSlug);
+
+  // URL guard: lock lessons until previous prerequisite lesson is completed
+  let shouldRedirectLocked = false;
+  try {
+    const cookieStore = cookies();
+    const token = cookieStore.get(AUTH_TOKEN_COOKIE)?.value;
+    const expiresStr = cookieStore.get(AUTH_EXPIRES_COOKIE)?.value;
+    const expiresAt = expiresStr ? parseInt(expiresStr, 10) : 0;
+
+    if (token && (!expiresAt || Date.now() < expiresAt)) {
+      const headers = {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+
+      const [profileRes, topicsRes] = await Promise.all([
+        fetch(`${UPSTREAM_BASE}/profile`, { headers, cache: "no-store" }),
+        fetch(`${UPSTREAM_BASE}/lessons/${subjectSlug}`, {
+          headers,
+          cache: "no-store",
+        }),
+      ]);
+
+      const profileData = profileRes.ok ? await profileRes.json() : null;
+      const isSuperAdmin = userHasRole(
+        profileData?.content?.user,
+        "superadmin",
+      );
+
+      if (!isSuperAdmin && topicsRes.ok) {
+        const topicsData = await topicsRes.json();
+        const context = findTopicTermContext(
+          topicsData?.content?.topics,
+          topicSlug,
+        );
+
+        if (context && context.topicIndex > 0) {
+          const prevTopic = context.termTopics[context.topicIndex - 1];
+          let checkRes = await fetch(
+            `${UPSTREAM_BASE}/lessons/${prevTopic.id}/check`,
+            { headers, cache: "no-store" },
+          );
+
+          if (checkRes.status === 404 || checkRes.status === 405) {
+            checkRes = await fetch(
+              `${UPSTREAM_BASE}/lessons/check/general-exercises/${prevTopic.id}`,
+              { headers, cache: "no-store" },
+            );
+          }
+
+          if (checkRes.ok) {
+            const checkData = await checkRes.json();
+            const isPrevCompleted = Boolean(
+              checkData?.content?.check?.is_completed ??
+                checkData?.content?.is_completed ??
+                false,
+            );
+            if (!isPrevCompleted) {
+              shouldRedirectLocked = true;
+            }
+          } else if (checkRes.status === 400) {
+            shouldRedirectLocked = true;
+          }
+        }
+      }
+    }
+  } catch {
+    // Allow page to render if prerequisite verification encounters a transient network error
+  }
+
+  if (shouldRedirectLocked) {
+    redirect(`/dashboard/lessons?subject=${encodeURIComponent(subjectSlug)}&locked=true`);
+  }
 
   return (
     <div className="min-w-0 space-y-6 pb-20">
