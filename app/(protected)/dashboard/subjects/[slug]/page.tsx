@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useAuthStore } from "@/store/authStore";
 import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
+  CheckCircle2,
   ChevronRight,
   Loader2,
+  Lock,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { getSubjectScore, getSubjectsWithSlugs } from "@/lib/api/lessons";
 import { trackEvent } from "@/lib/analytics/posthog";
 import type { TopicItem, TopicsByTerm } from "@/lib/types/lessons";
+import { cn } from "@/lib/utils";
+import { userHasRole } from "@/lib/utils/roles";
+import { useLessonCompletion } from "@/hooks/use-lesson-completion";
 import {
   Accordion,
   AccordionContent,
@@ -43,6 +50,19 @@ export default function SubjectDetailPage() {
   const [subjectScore, setSubjectScore] = useState<string | null>(null);
   const [subjectId, setSubjectId] = useState<number | null>(null);
   const { currentTermApiId } = useAcademicContext();
+  const { user } = useAuthStore();
+  const isSuperAdmin = userHasRole(user, "superadmin");
+
+  const allTopics = useMemo<TopicItem[]>(() => {
+    if (!topics) return [];
+    return [
+      ...(topics.first_term || []),
+      ...(topics.second_term || []),
+      ...(topics.third_term || []),
+    ];
+  }, [topics]);
+
+  const { completionMap } = useLessonCompletion(allTopics);
 
   // Fetch subject score when subject_id and term_id are available
   useEffect(() => {
@@ -177,7 +197,86 @@ export default function SubjectDetailPage() {
   };
 
   if (isLoading) {
+    const renderTermAccordion = (
+    value: string,
+    label: string,
+    termTopics: TopicItem[] | undefined,
+  ) => {
+    if (!termTopics || termTopics.length === 0) return null;
+
     return (
+      <AccordionItem value={value}>
+        <AccordionTrigger>
+          {label} ({termTopics.length} topics)
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="space-y-2">
+            {termTopics.map((topic: TopicItem, index: number) => {
+              const isCompleted = Boolean(completionMap[topic.id]);
+              const prevTopicCompleted =
+                index === 0
+                  ? true
+                  : Boolean(completionMap[termTopics[index - 1].id]);
+              const isLocked =
+                !isSuperAdmin && index > 0 && !prevTopicCompleted;
+
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  aria-disabled={isLocked}
+                  onClick={() => {
+                    if (isLocked) {
+                      toast.warning("Complete previous lesson first");
+                      return;
+                    }
+                    handleTopicClick(topic);
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors",
+                    isLocked
+                      ? "cursor-not-allowed opacity-60 hover:bg-transparent"
+                      : "hover:bg-accent hover:text-accent-foreground",
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {isLocked ? (
+                      <Lock className="size-4 shrink-0 text-muted-foreground" />
+                    ) : isCompleted ? (
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                    ) : null}
+                    <div className="min-w-0">
+                      <div className="break-words">
+                        <span className="font-medium">Week {topic.week}</span> -{" "}
+                        {topic.topic}
+                      </div>
+                      {isLocked && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
+                          Complete previous lesson first
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {isLocked ? (
+                      <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
+                        <Lock className="size-3.5" />
+                        Complete previous lesson first
+                      </span>
+                    ) : (
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    );
+  };
+
+  return (
       <div className="container py-6">
         <Card>
           <CardContent className="p-8 text-center">
@@ -190,7 +289,86 @@ export default function SubjectDetailPage() {
   }
 
   if (error) {
+    const renderTermAccordion = (
+    value: string,
+    label: string,
+    termTopics: TopicItem[] | undefined,
+  ) => {
+    if (!termTopics || termTopics.length === 0) return null;
+
     return (
+      <AccordionItem value={value}>
+        <AccordionTrigger>
+          {label} ({termTopics.length} topics)
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="space-y-2">
+            {termTopics.map((topic: TopicItem, index: number) => {
+              const isCompleted = Boolean(completionMap[topic.id]);
+              const prevTopicCompleted =
+                index === 0
+                  ? true
+                  : Boolean(completionMap[termTopics[index - 1].id]);
+              const isLocked =
+                !isSuperAdmin && index > 0 && !prevTopicCompleted;
+
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  aria-disabled={isLocked}
+                  onClick={() => {
+                    if (isLocked) {
+                      toast.warning("Complete previous lesson first");
+                      return;
+                    }
+                    handleTopicClick(topic);
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors",
+                    isLocked
+                      ? "cursor-not-allowed opacity-60 hover:bg-transparent"
+                      : "hover:bg-accent hover:text-accent-foreground",
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {isLocked ? (
+                      <Lock className="size-4 shrink-0 text-muted-foreground" />
+                    ) : isCompleted ? (
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                    ) : null}
+                    <div className="min-w-0">
+                      <div className="break-words">
+                        <span className="font-medium">Week {topic.week}</span> -{" "}
+                        {topic.topic}
+                      </div>
+                      {isLocked && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
+                          Complete previous lesson first
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {isLocked ? (
+                      <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
+                        <Lock className="size-3.5" />
+                        Complete previous lesson first
+                      </span>
+                    ) : (
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    );
+  };
+
+  return (
       <div className="container py-6">
         <Card>
           <CardContent className="p-8 text-center">
@@ -216,7 +394,86 @@ export default function SubjectDetailPage() {
   }
 
   if (!topics) {
+    const renderTermAccordion = (
+    value: string,
+    label: string,
+    termTopics: TopicItem[] | undefined,
+  ) => {
+    if (!termTopics || termTopics.length === 0) return null;
+
     return (
+      <AccordionItem value={value}>
+        <AccordionTrigger>
+          {label} ({termTopics.length} topics)
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="space-y-2">
+            {termTopics.map((topic: TopicItem, index: number) => {
+              const isCompleted = Boolean(completionMap[topic.id]);
+              const prevTopicCompleted =
+                index === 0
+                  ? true
+                  : Boolean(completionMap[termTopics[index - 1].id]);
+              const isLocked =
+                !isSuperAdmin && index > 0 && !prevTopicCompleted;
+
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  aria-disabled={isLocked}
+                  onClick={() => {
+                    if (isLocked) {
+                      toast.warning("Complete previous lesson first");
+                      return;
+                    }
+                    handleTopicClick(topic);
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors",
+                    isLocked
+                      ? "cursor-not-allowed opacity-60 hover:bg-transparent"
+                      : "hover:bg-accent hover:text-accent-foreground",
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {isLocked ? (
+                      <Lock className="size-4 shrink-0 text-muted-foreground" />
+                    ) : isCompleted ? (
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                    ) : null}
+                    <div className="min-w-0">
+                      <div className="break-words">
+                        <span className="font-medium">Week {topic.week}</span> -{" "}
+                        {topic.topic}
+                      </div>
+                      {isLocked && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
+                          Complete previous lesson first
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {isLocked ? (
+                      <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
+                        <Lock className="size-3.5" />
+                        Complete previous lesson first
+                      </span>
+                    ) : (
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    );
+  };
+
+  return (
       <div className="container py-6">
         <Card>
           <CardContent className="p-8 text-center">
@@ -241,7 +498,86 @@ export default function SubjectDetailPage() {
     (topics.third_term && topics.third_term.length > 0);
 
   if (!hasTopics) {
+    const renderTermAccordion = (
+    value: string,
+    label: string,
+    termTopics: TopicItem[] | undefined,
+  ) => {
+    if (!termTopics || termTopics.length === 0) return null;
+
     return (
+      <AccordionItem value={value}>
+        <AccordionTrigger>
+          {label} ({termTopics.length} topics)
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="space-y-2">
+            {termTopics.map((topic: TopicItem, index: number) => {
+              const isCompleted = Boolean(completionMap[topic.id]);
+              const prevTopicCompleted =
+                index === 0
+                  ? true
+                  : Boolean(completionMap[termTopics[index - 1].id]);
+              const isLocked =
+                !isSuperAdmin && index > 0 && !prevTopicCompleted;
+
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  aria-disabled={isLocked}
+                  onClick={() => {
+                    if (isLocked) {
+                      toast.warning("Complete previous lesson first");
+                      return;
+                    }
+                    handleTopicClick(topic);
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors",
+                    isLocked
+                      ? "cursor-not-allowed opacity-60 hover:bg-transparent"
+                      : "hover:bg-accent hover:text-accent-foreground",
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {isLocked ? (
+                      <Lock className="size-4 shrink-0 text-muted-foreground" />
+                    ) : isCompleted ? (
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                    ) : null}
+                    <div className="min-w-0">
+                      <div className="break-words">
+                        <span className="font-medium">Week {topic.week}</span> -{" "}
+                        {topic.topic}
+                      </div>
+                      {isLocked && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
+                          Complete previous lesson first
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {isLocked ? (
+                      <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
+                        <Lock className="size-3.5" />
+                        Complete previous lesson first
+                      </span>
+                    ) : (
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    );
+  };
+
+  return (
       <div className="container py-6">
         <Card>
           <CardContent className="p-8 text-center">
@@ -259,6 +595,85 @@ export default function SubjectDetailPage() {
       </div>
     );
   }
+
+  const renderTermAccordion = (
+    value: string,
+    label: string,
+    termTopics: TopicItem[] | undefined,
+  ) => {
+    if (!termTopics || termTopics.length === 0) return null;
+
+    return (
+      <AccordionItem value={value}>
+        <AccordionTrigger>
+          {label} ({termTopics.length} topics)
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="space-y-2">
+            {termTopics.map((topic: TopicItem, index: number) => {
+              const isCompleted = Boolean(completionMap[topic.id]);
+              const prevTopicCompleted =
+                index === 0
+                  ? true
+                  : Boolean(completionMap[termTopics[index - 1].id]);
+              const isLocked =
+                !isSuperAdmin && index > 0 && !prevTopicCompleted;
+
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  aria-disabled={isLocked}
+                  onClick={() => {
+                    if (isLocked) {
+                      toast.warning("Complete previous lesson first");
+                      return;
+                    }
+                    handleTopicClick(topic);
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors",
+                    isLocked
+                      ? "cursor-not-allowed opacity-60 hover:bg-transparent"
+                      : "hover:bg-accent hover:text-accent-foreground",
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {isLocked ? (
+                      <Lock className="size-4 shrink-0 text-muted-foreground" />
+                    ) : isCompleted ? (
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                    ) : null}
+                    <div className="min-w-0">
+                      <div className="break-words">
+                        <span className="font-medium">Week {topic.week}</span> -{" "}
+                        {topic.topic}
+                      </div>
+                      {isLocked && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
+                          Complete previous lesson first
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {isLocked ? (
+                      <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
+                        <Lock className="size-3.5" />
+                        Complete previous lesson first
+                      </span>
+                    ) : (
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    );
+  };
 
   return (
     <div className="container space-y-6 pb-20">
@@ -295,88 +710,20 @@ export default function SubjectDetailPage() {
           </CardHeader>
           <CardContent>
             <Accordion type="single" collapsible className="w-full">
-              {topics.first_term && topics.first_term.length > 0 && (
-                <AccordionItem value="first_term">
-                  <AccordionTrigger>
-                    First Term ({topics.first_term.length} topics)
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="space-y-2">
-                      {topics.first_term.map((topic: TopicItem) => (
-                        <Button
-                          key={topic.id}
-                          variant="ghost"
-                          className="w-full justify-between"
-                          onClick={() => handleTopicClick(topic)}
-                        >
-                          <span className="text-left">
-                            <span className="font-medium">
-                              Week {topic.week}
-                            </span>{" "}
-                            - {topic.topic}
-                          </span>
-                          <ChevronRight className="size-4" />
-                        </Button>
-                      ))}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
+              {renderTermAccordion(
+                "first_term",
+                "First Term",
+                topics.first_term,
               )}
-
-              {topics.second_term && topics.second_term.length > 0 && (
-                <AccordionItem value="second_term">
-                  <AccordionTrigger>
-                    Second Term ({topics.second_term.length} topics)
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="space-y-2">
-                      {topics.second_term.map((topic: TopicItem) => (
-                        <Button
-                          key={topic.id}
-                          variant="ghost"
-                          className="w-full justify-between"
-                          onClick={() => handleTopicClick(topic)}
-                        >
-                          <span className="text-left">
-                            <span className="font-medium">
-                              Week {topic.week}
-                            </span>{" "}
-                            - {topic.topic}
-                          </span>
-                          <ChevronRight className="size-4" />
-                        </Button>
-                      ))}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
+              {renderTermAccordion(
+                "second_term",
+                "Second Term",
+                topics.second_term,
               )}
-
-              {topics.third_term && topics.third_term.length > 0 && (
-                <AccordionItem value="third_term">
-                  <AccordionTrigger>
-                    Third Term ({topics.third_term.length} topics)
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="space-y-2">
-                      {topics.third_term.map((topic: TopicItem) => (
-                        <Button
-                          key={topic.id}
-                          variant="ghost"
-                          className="w-full justify-between"
-                          onClick={() => handleTopicClick(topic)}
-                        >
-                          <span className="text-left">
-                            <span className="font-medium">
-                              Week {topic.week}
-                            </span>{" "}
-                            - {topic.topic}
-                          </span>
-                          <ChevronRight className="size-4" />
-                        </Button>
-                      ))}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
+              {renderTermAccordion(
+                "third_term",
+                "Third Term",
+                topics.third_term,
               )}
             </Accordion>
           </CardContent>
