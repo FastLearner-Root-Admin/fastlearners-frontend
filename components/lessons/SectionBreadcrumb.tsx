@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/store/authStore";
 import {
   CheckCircle2,
   ChevronRight,
@@ -8,6 +9,7 @@ import {
 
 import { useLessonsStore } from "@/lib/store/lessons";
 import { cn } from "@/lib/utils";
+import { userHasRole } from "@/lib/utils/roles";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -33,6 +35,9 @@ export function SectionBreadcrumb({
   className,
 }: SectionBreadcrumbProps) {
   const sectionProgress = useLessonsStore((state) => state.sectionProgress);
+  const isSuperadminMode = useLessonsStore((state) => state.isSuperadminMode);
+  const user = useAuthStore((state) => state.user);
+  const isSuperAdmin = isSuperadminMode || userHasRole(user, "superadmin");
 
   // Define all sections
   const sections = [
@@ -64,7 +69,8 @@ export function SectionBreadcrumb({
           const progress = sectionProgress[section.id];
           const isCompleted = progress?.isCompleted;
           const isCurrent = section.stepIndex === currentStepIndex;
-          const isAccessible = isCompleted || isCurrent || index === 0;
+          const isAccessible =
+            isSuperAdmin || isCompleted || isCurrent || index === 0;
 
           return (
             <TooltipProvider key={section.id}>

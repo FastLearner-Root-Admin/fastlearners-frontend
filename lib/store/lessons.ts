@@ -1,6 +1,9 @@
+import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
+
+import { userHasRole } from "@/lib/utils/roles";
 
 import {
   checkExerciseAnswer,
@@ -179,6 +182,12 @@ function validateCompletionResponse(response: any, sectionType: SectionType) {
   }
 
   return { isVerified, isAllowedWithWarning };
+}
+
+// Helper function to check if current user/session is superadmin preview mode
+function isSuperAdminSession(isSuperadminMode: boolean): boolean {
+  if (isSuperadminMode) return true;
+  return userHasRole(useAuthStore.getState().user, "superadmin");
 }
 
 // Helper function to get error message
@@ -844,6 +853,7 @@ export const useLessonsStore = create<LessonsStore>()(
             currentStepIndex,
             completedSections,
             exerciseProgress,
+            isSuperadminMode,
           } = get();
           if (!selectedLesson) return false;
 
@@ -860,6 +870,21 @@ export const useLessonsStore = create<LessonsStore>()(
             isConceptStep,
             hasExercises,
           } = context;
+
+          // Superadmin preview bypasses student section completion gates
+          if (isSuperAdminSession(isSuperadminMode)) {
+            if (sectionId && !completedSections.includes(sectionId)) {
+              get().markSectionCompleted(sectionId, sectionType);
+              set((state) => ({
+                completedSections: state.completedSections.includes(sectionId)
+                  ? state.completedSections
+                  : [...state.completedSections, sectionId],
+                error: null,
+              }));
+              get().calculateProgress();
+            }
+            return true;
+          }
 
           try {
             // 2. Execute Check with Performance Instrumention
@@ -986,7 +1011,12 @@ export const useLessonsStore = create<LessonsStore>()(
         },
 
         submitExerciseAnswer: async (exerciseId, answer, isGeneral = false) => {
-          const { exerciseProgress, isOffline, queuedActions } = get();
+          const {
+            exerciseProgress,
+            isOffline,
+            isSuperadminMode,
+            selectedLesson,
+          } = get();
 
           // Check if already answered correctly
           const existing = exerciseProgress[exerciseId];
@@ -999,6 +1029,41 @@ export const useLessonsStore = create<LessonsStore>()(
               message: "Already completed",
               isCorrect: true,
               code: 200,
+            };
+          }
+
+          // Superadmin preview evaluates exercises locally instead of calling student profile-gated endpoints
+          if (isSuperAdminSession(isSuperadminMode) && selectedLesson) {
+            const allExercises = [
+              ...(selectedLesson.concepts?.flatMap((c) => c.exercises || []) ||
+                []),
+              ...(selectedLesson.general_exercises || []),
+            ];
+            const target = allExercises.find((ex) => ex.id === exerciseId);
+            let isCorrect = false;
+            if (target) {
+              const normalizedAnswer = answer.trim().toUpperCase();
+              const optionIndex = normalizedAnswer.charCodeAt(0) - 65;
+              const selectedText = target.answers?.[optionIndex] ?? "";
+              const correctOption = (target as any).correct_answer_option
+                ?.toString()
+                .trim()
+                .toUpperCase();
+              isCorrect =
+                (correctOption && normalizedAnswer === correctOption) ||
+                selectedText === target.correct_answer ||
+                normalizedAnswer ===
+                  target.correct_answer?.trim().toUpperCase();
+            }
+
+            get().markExerciseCompleted(exerciseId, isCorrect, answer);
+            return {
+              success: isCorrect,
+              message: isCorrect
+                ? "Correct! (Admin Preview)"
+                : "Incorrect. Try again (Admin Preview).",
+              isCorrect,
+              code: isCorrect ? 200 : 400,
             };
           }
 

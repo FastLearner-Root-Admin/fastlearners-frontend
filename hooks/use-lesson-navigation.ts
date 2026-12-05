@@ -2,12 +2,14 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
 
 import { markLessonComplete } from "@/lib/api/lessons";
 import { useLessonsStore } from "@/lib/store/lessons";
 import { Concept, LessonContent } from "@/lib/types/lessons";
 import { SectionProgress } from "@/lib/types/progress";
+import { userHasRole } from "@/lib/utils/roles";
 
 interface UseLessonNavigationParams {
   selectedLesson: LessonContent | null;
@@ -76,6 +78,18 @@ export function useLessonNavigation({
         );
 
         if (!moved && isLastStep && selectedLesson?.id && !celebrationShown) {
+          const isSuperAdmin =
+            useLessonsStore.getState().isSuperadminMode ||
+            userHasRole(useAuthStore.getState().user, "superadmin");
+
+          if (isSuperAdmin) {
+            setCelebrationShown(true);
+            toast.success("Lesson preview complete", {
+              description: "You have reached the end of this lesson.",
+            });
+            return;
+          }
+
           // Self-healing: Check if we can verify missing sections on the fly
           const missing = validSectionIds.filter(
             (id) => !currentSectionProgress[id]?.isCompleted,
@@ -188,7 +202,10 @@ export function useLessonNavigation({
   const handleNavigateToSection = useCallback(
     (stepIndex: number) => {
       // Preserve exact logic using store state for fresh data
-      const { sectionProgress } = useLessonsStore.getState();
+      const { sectionProgress, isSuperadminMode } = useLessonsStore.getState();
+      const isSuperAdmin =
+        isSuperadminMode ||
+        userHasRole(useAuthStore.getState().user, "superadmin");
       const currentConcepts = selectedLesson?.concepts || [];
 
       let sectionId = "";
@@ -207,7 +224,7 @@ export function useLessonNavigation({
       const isCurrent = stepIndex === currentStepIndex;
       const isCompleted = sectionProgressData?.isCompleted;
 
-      if (isCompleted || isCurrent || stepIndex === 0) {
+      if (isSuperAdmin || isCompleted || isCurrent || stepIndex === 0) {
         useLessonsStore.setState({ currentStepIndex: stepIndex });
       } else {
         toast.warning("Section not accessible", {
