@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -8,6 +9,14 @@ import { toast } from "sonner";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -87,58 +96,51 @@ export function CreatePasswordForm() {
 
   if (success) {
     return (
-      <div className="flex flex-col gap-component-md sm:gap-component-lg">
-        <div className="flex flex-col items-center gap-3 text-center sm:gap-4">
-          <CheckCircle2 className="size-12 text-green-500 sm:size-16" />
-          <div>
-            <h1 className="text-heading-xl font-bold text-green-800 sm:text-2xl">
-              Password Created!
-            </h1>
-            <p className="mt-1.5 text-sm text-green-600 sm:mt-2 sm:text-base">
-              Your account has been successfully set up.
-            </p>
+      <Card className="mx-auto w-full max-w-md shadow-sm">
+        <CardHeader className="items-center space-y-2 text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-950/50">
+            <CheckCircle2 className="size-6 text-green-600 dark:text-green-400" />
           </div>
-        </div>
-
-        <div className="space-y-component-sm">
-          <Button
-            onClick={handleManualRedirect}
-            size="responsive"
-            className="w-full"
-          >
+          <CardTitle className="text-xl font-semibold">
+            Password created!
+          </CardTitle>
+          <CardDescription className="text-sm">
+            Your account has been successfully set up.
+          </CardDescription>
+        </CardHeader>
+        <CardFooter className="flex-col gap-3 border-t bg-muted/20 pt-5">
+          <Button onClick={handleManualRedirect} className="w-full">
             Continue to Role Selection
           </Button>
-
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-xs text-muted-foreground">
             You will be automatically redirected in a few seconds...
           </p>
-        </div>
-      </div>
+        </CardFooter>
+      </Card>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-component-md sm:gap-component-lg"
-    >
-      <div className="flex flex-col items-center gap-component-xs text-center sm:gap-component-sm">
-        <h1 className="text-heading-xl font-bold sm:text-2xl">
+    <Card className="mx-auto w-full max-w-md shadow-sm">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="text-xl font-semibold">
           Create your password
-        </h1>
-        <p className="text-balance text-sm text-muted-foreground sm:text-base">
-          Choose a strong password to secure your account
-        </p>
-      </div>
+        </CardTitle>
+        <CardDescription className="text-sm">
+          Choose a strong password to secure your account.
+        </CardDescription>
+      </CardHeader>
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      <form onSubmit={handleSubmit} className="flex flex-col">
+        <CardContent className="space-y-4">
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
-      <div className="space-y-component-sm sm:space-y-component-md">
+          <div className="space-y-component-sm sm:space-y-component-md">
         {/* Password Input */}
         <div className="space-y-component-sm">
           <Label htmlFor="password">Password</Label>
@@ -238,36 +240,44 @@ export function CreatePasswordForm() {
           )}
         </div>
 
-        {/* Submit Button */}
-        <Button
-          type="submit"
-          disabled={!canSubmit}
-          size="responsive"
-          className="w-full"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 size-4 animate-spin" />
-              Creating password...
-            </>
-          ) : (
-            "Create password"
-          )}
-        </Button>
-      </div>
+          </div>
+        </CardContent>
 
-      <div className="text-center text-sm">
-        <p className="text-muted-foreground">
-          By creating a password, you agree to our{" "}
-          <a href="/terms" className="px-1 py-2 text-primary hover:underline">
-            Terms of Service
-          </a>{" "}
-          and{" "}
-          <a href="/privacy" className="px-1 py-2 text-primary hover:underline">
-            Privacy Policy
-          </a>
-        </p>
-      </div>
-    </form>
+        <CardFooter className="flex-col gap-3 border-t bg-muted/20 pt-5">
+          <Button
+            type="submit"
+            disabled={!canSubmit}
+            className="w-full"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 size-4 animate-spin" />
+                Creating password...
+              </>
+            ) : (
+              "Create password"
+            )}
+          </Button>
+
+          <p className="text-center text-xs text-muted-foreground">
+            By creating a password, you agree to our{" "}
+            <Link
+              href="/terms"
+              className="underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              className="underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </CardFooter>
+      </form>
+    </Card>
   );
 }

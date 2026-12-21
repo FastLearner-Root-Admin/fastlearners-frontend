@@ -21,6 +21,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-control-md rounded-md px-component-md",
+        xs: "h-7 rounded-md px-2.5 text-xs",
         sm: "h-control-sm rounded-md px-component-sm",
         lg: "h-control-lg rounded-md px-component-lg",
         responsive:

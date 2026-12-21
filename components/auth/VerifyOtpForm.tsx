@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Loader2, Mail } from "lucide-react";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { AlertCircle, Loader2, RefreshCwIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -14,8 +15,26 @@ import { authApi } from "@/lib/api/auth";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 
 const otpSchema = z.object({
   code: z
@@ -41,19 +60,17 @@ export function VerifyOtpForm({
   const [error, setError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
   const { setUser } = useAuthStore();
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const {
-    register,
     handleSubmit,
     formState: { errors, isSubmitting },
     watch,
     setValue,
   } = useForm<OtpFormData>({
     resolver: zodResolver(otpSchema),
+    defaultValues: { code: "" },
   });
 
-  // Start countdown timer
   useEffect(() => {
     if (countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -76,11 +93,9 @@ export function VerifyOtpForm({
           description: "Your email has been successfully verified.",
         });
 
-        // Store user in auth store (token is in HttpOnly cookie)
         const { user } = response.content;
         setUser(user);
 
-        // Navigate to create password page (no token in URL)
         router.push("/auth/create-password");
       } else {
         setError(
@@ -88,13 +103,11 @@ export function VerifyOtpForm({
         );
       }
     } catch (err: any) {
-      // Handle different error response formats
       let errorMessage = "Invalid verification code. Please try again.";
 
       if (err?.message) {
         errorMessage = err.message;
       } else if (err?.errors) {
-        // Handle validation errors from API
         const validationErrors = Object.values(err.errors).flat();
         errorMessage = validationErrors.join(", ");
       } else if (typeof err === "string") {
@@ -121,7 +134,7 @@ export function VerifyOtpForm({
           description: "A new verification code has been sent to your email.",
         });
 
-        setCountdown(60); // Start 60-second countdown
+        setCountdown(60);
       } else {
         setError(
           response.message || "Failed to resend code. Please try again.",
@@ -136,135 +149,122 @@ export function VerifyOtpForm({
     }
   };
 
-  const handleInputChange = (index: number, value: string) => {
-    if (value.length <= 1 && /^\d*$/.test(value)) {
-      const currentCode = watch("code") || "";
-      const newCode = currentCode.split("");
-      newCode[index] = value;
-
-      const finalCode = newCode.join("").slice(0, 6);
-      setValue("code", finalCode);
-
-      // Auto-focus next input
-      if (value && index < 5) {
-        inputRefs.current[index + 1]?.focus();
-      }
-    }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !watch("code")?.[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
   const codeValue = watch("code") || "";
 
   return (
-    <form
-      className={cn(
-        "flex flex-col gap-component-md sm:gap-component-lg",
-        className,
-      )}
-      {...props}
-      onSubmit={handleSubmit(onSubmit)}
-    >
-      <div className="flex flex-col items-center gap-component-xs text-center sm:gap-component-sm">
-        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
-          <Mail className="size-6 text-primary" />
-        </div>
-        <h1 className="text-heading-xl font-bold sm:text-2xl">
-          Check your email
-        </h1>
-        <p className="text-balance text-sm text-muted-foreground sm:text-base">
-          We sent a verification code to
-          <br />
-          <span className="font-medium text-foreground">{email}</span>
-        </p>
-      </div>
+    <Card className="mx-auto w-full max-w-md shadow-sm">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="text-xl font-semibold">
+          Verify your email
+        </CardTitle>
+        <CardDescription className="text-sm">
+          Enter the verification code we sent to your email address:{" "}
+          <span className="font-medium text-foreground">
+            {email || "your email"}
+          </span>
+          .
+        </CardDescription>
+      </CardHeader>
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      <div className="grid gap-component-md sm:gap-component-lg">
-        <div className="grid gap-component-sm sm:gap-component-md">
-          <Label htmlFor="code" className="text-center">
-            Verification code
-          </Label>
-          <div className="flex justify-center gap-component-xs sm:gap-component-sm">
-            {[...Array(6)].map((_, index) => (
-              <Input
-                key={index}
-                ref={(el) => {
-                  inputRefs.current[index] = el;
-                }}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                className="size-12 text-center text-base font-semibold sm:size-14 sm:text-heading-md"
-                value={codeValue[index] || ""}
-                onChange={(e) => handleInputChange(index, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(index, e)}
-                disabled={isLoading}
-              />
-            ))}
-          </div>
-          <input type="hidden" {...register("code")} />
-          {errors.code && (
-            <p className="text-center text-sm text-destructive">
-              {errors.code.message}
-            </p>
+      <form
+        className={cn("flex flex-col", className)}
+        {...props}
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <CardContent className="space-y-4">
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
-        </div>
 
-        <Button
-          type="submit"
-          size="responsive"
-          className="w-full"
-          disabled={isLoading || isSubmitting || codeValue.length !== 6}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 size-4 animate-spin" />
-              Verifying...
-            </>
-          ) : (
-            "Verify email"
-          )}
-        </Button>
-      </div>
+          <Field>
+            <div className="flex items-center justify-between gap-2">
+              <FieldLabel htmlFor="otp-verification">
+                Verification code
+              </FieldLabel>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={handleResendCode}
+                disabled={isResending || !email || countdown > 0}
+              >
+                <RefreshCwIcon
+                  className={cn("size-3.5", isResending && "animate-spin")}
+                />
+                {countdown > 0
+                  ? `Resend in ${countdown}s`
+                  : isResending
+                    ? "Sending..."
+                    : "Resend Code"}
+              </Button>
+            </div>
 
-      <div className="text-center text-sm">
-        <p className="text-muted-foreground">
-          Didn&apos;t receive the code?{" "}
-          {countdown > 0 ? (
-            <span className="text-muted-foreground">
-              Resend in {countdown}s
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={handleResendCode}
-              disabled={isResending || !email}
-              className="text-primary underline-offset-4 hover:underline disabled:opacity-50"
+            <InputOTP
+              id="otp-verification"
+              maxLength={6}
+              pattern={REGEXP_ONLY_DIGITS}
+              value={codeValue}
+              onChange={(value) =>
+                setValue("code", value, { shouldValidate: codeValue.length === 6 })
+              }
+              disabled={isLoading}
+              containerClassName="justify-between pt-1"
+              required
             >
-              {isResending ? "Sending..." : "Click to resend"}
-            </button>
-          )}
-        </p>
-        <p className="mt-2">
-          <Link
-            href="/auth/login"
-            className="text-primary underline-offset-4 hover:underline"
-          >
-            Back to login
-          </Link>
-        </p>
-      </div>
-    </form>
+              <InputOTPGroup>
+                <InputOTPSlot index={0} />
+                <InputOTPSlot index={1} />
+                <InputOTPSlot index={2} />
+              </InputOTPGroup>
+              <InputOTPSeparator />
+              <InputOTPGroup>
+                <InputOTPSlot index={3} />
+                <InputOTPSlot index={4} />
+                <InputOTPSlot index={5} />
+              </InputOTPGroup>
+            </InputOTP>
+
+            {errors.code && <FieldError>{errors.code.message}</FieldError>}
+
+            <FieldDescription>
+              <Link href="/auth/register">
+                Use a different email address
+              </Link>
+            </FieldDescription>
+          </Field>
+        </CardContent>
+
+        <CardFooter className="border-t bg-muted/20 pt-5">
+          <Field className="gap-3">
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading || isSubmitting || codeValue.length !== 6}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                "Verify email"
+              )}
+            </Button>
+            <div className="text-center text-sm text-muted-foreground">
+              Already verified?{" "}
+              <Link
+                href="/auth/login"
+                className="underline underline-offset-4 transition-colors hover:text-primary"
+              >
+                Back to login
+              </Link>
+            </div>
+          </Field>
+        </CardFooter>
+      </form>
+    </Card>
   );
 }

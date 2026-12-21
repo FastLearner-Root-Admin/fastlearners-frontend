@@ -18,6 +18,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -92,119 +93,117 @@ export function ForgotPasswordForm({
 
   if (success) {
     return (
-      <div className={cn("flex flex-col gap-4 sm:gap-6", className)} {...props}>
-        <Card>
-          <CardHeader className="space-y-1 text-center sm:space-y-1.5">
-            <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-full bg-green-100 sm:mb-4 sm:size-12">
-              <Mail className="size-5 text-green-600 sm:size-6" />
+      <div className={cn("flex flex-col", className)} {...props}>
+        <Card className="mx-auto w-full max-w-md shadow-sm">
+          <CardHeader className="items-center space-y-2 text-center">
+            <div className="flex size-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-950/50">
+              <Mail className="size-6 text-green-600 dark:text-green-400" />
             </div>
-            <CardTitle className="text-lg sm:text-xl">
+            <CardTitle className="text-xl font-semibold">
               Check your email
             </CardTitle>
-            <CardDescription className="text-sm sm:text-base">
-              We sent a password reset code to
-              <br />
-              <span className="font-medium text-foreground">{email}</span>
+            <CardDescription className="text-sm">
+              We sent a password reset code to{" "}
+              <span className="font-medium text-foreground">{email}</span>.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 p-4 sm:p-6">
-            <div className="text-center text-sm text-muted-foreground">
-              <p>Didn&apos;t receive the code?</p>
-              <Button
-                variant="link"
-                onClick={() => {
-                  setSuccess(false);
-                  setError(null);
-                }}
-                className="h-auto p-0 font-normal"
-              >
-                Try a different email address
-              </Button>
-            </div>
-            <div className="text-center">
-              <Link
-                href="/auth/login"
-                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-              >
-                <ArrowLeft className="size-4" />
-                <span className="px-1 py-2">Back to login</span>
-              </Link>
-            </div>
+          <CardContent className="text-center text-sm text-muted-foreground">
+            <p>Didn&apos;t receive the code?</p>
+            <Button
+              variant="link"
+              onClick={() => {
+                setSuccess(false);
+                setError(null);
+              }}
+              className="mt-1 h-auto p-0 font-normal"
+            >
+              Try a different email address
+            </Button>
           </CardContent>
+          <CardFooter className="justify-center border-t bg-muted/20 pt-5">
+            <Link
+              href="/auth/login"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="size-4" />
+              <span>Back to login</span>
+            </Link>
+          </CardFooter>
         </Card>
       </div>
     );
   }
 
   return (
-    <div className={cn("flex flex-col gap-4 sm:gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="space-y-1 sm:space-y-1.5">
-          <CardTitle className="text-lg sm:text-xl">
+    <div className={cn("flex flex-col", className)} {...props}>
+      <Card className="mx-auto w-full max-w-md shadow-sm">
+        <CardHeader className="space-y-1.5">
+          <CardTitle className="text-xl font-semibold">
             Reset your password
           </CardTitle>
-          <CardDescription className="text-sm sm:text-base">
+          <CardDescription className="text-sm">
             Enter your email address and we&apos;ll send you a code to reset
-            your password
+            your password.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-4 sm:p-6">
-          {error && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="size-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
 
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="flex flex-col gap-4 sm:gap-6">
-              <div className="grid gap-2 sm:gap-3">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  {...register("email")}
-                  className={errors.email ? "border-destructive" : ""}
-                  disabled={isLoading}
-                  required
-                  autoComplete="off"
-                  data-lpignore="true"
-                />
-                {errors.email && (
-                  <p className="text-sm text-destructive">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+          <CardContent className="space-y-4">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-              <Button
-                type="submit"
-                className="h-10 w-full sm:h-11"
-                disabled={isLoading || isSubmitting}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    Sending code...
-                  </>
-                ) : (
-                  "Send reset code"
-                )}
-              </Button>
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="m@example.com"
+                {...register("email")}
+                className={errors.email ? "border-destructive" : ""}
+                disabled={isLoading}
+                required
+                autoComplete="off"
+                data-lpignore="true"
+              />
+              {errors.email && (
+                <p className="text-sm text-destructive">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
+          </CardContent>
 
-            <div className="mt-4 text-center text-sm">
+          <CardFooter className="flex-col gap-3 border-t bg-muted/20 pt-5">
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading || isSubmitting}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  Sending code...
+                </>
+              ) : (
+                "Send reset code"
+              )}
+            </Button>
+
+            <div className="text-center text-sm text-muted-foreground">
               Remember your password?{" "}
               <Link
                 href="/auth/login"
-                className="px-1 py-2 underline underline-offset-4"
+                className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
               >
                 Sign in
               </Link>
             </div>
-          </form>
-        </CardContent>
+          </CardFooter>
+        </form>
       </Card>
     </div>
   );

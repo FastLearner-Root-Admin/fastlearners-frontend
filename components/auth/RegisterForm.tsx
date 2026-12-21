@@ -16,6 +16,14 @@ import { cn } from "@/lib/utils";
 import { registerSchema } from "@/lib/validations/auth";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -155,31 +163,30 @@ export function RegisterForm({
   };
 
   return (
-    <form
-      className={cn(
-        "flex flex-col gap-component-md sm:gap-component-lg",
-        className,
-      )}
-      {...props}
-      onSubmit={handleSubmit(onSubmit)}
-    >
-      <div className="flex flex-col items-center gap-component-xs text-center sm:gap-component-sm">
-        <h1 className="text-heading-xl font-bold sm:text-2xl">
+    <Card className="mx-auto w-full max-w-md shadow-sm">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="text-xl font-semibold">
           Create your account
-        </h1>
-        <p className="text-balance text-sm text-muted-foreground sm:text-base">
-          Enter your email to get started with Fast Learners
-        </p>
-      </div>
+        </CardTitle>
+        <CardDescription className="text-sm">
+          Enter your email to get started with FastLearners.
+        </CardDescription>
+      </CardHeader>
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      <form
+        className={cn("flex flex-col", className)}
+        {...props}
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <CardContent className="space-y-4">
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
-      <div className="grid gap-component-md sm:gap-component-lg">
+          <div className="grid gap-component-md sm:gap-component-lg">
         {/* Email field */}
         <div className="grid gap-component-sm sm:gap-component-md">
           <Label htmlFor="email">Email</Label>
@@ -271,7 +278,7 @@ export function RegisterForm({
         </Button>
 
         <div className="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border sm:text-sm">
-          <span className="relative z-10 bg-background px-2 text-muted-foreground">
+          <span className="relative z-10 bg-card px-2 text-muted-foreground">
             Or continue with
           </span>
         </div>
@@ -304,17 +311,21 @@ export function RegisterForm({
           </svg>
           Sign up with Google
         </Button>
-      </div>
+          </div>
+        </CardContent>
 
-      <div className="text-center text-sm">
-        Already have an account?{" "}
-        <Link
-          href="/auth/login"
-          className="px-1 py-2 underline underline-offset-4"
-        >
-          Sign in
-        </Link>
-      </div>
-    </form>
+        <CardFooter className="border-t bg-muted/20 pt-5">
+          <div className="w-full text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link
+              href="/auth/login"
+              className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              Sign in
+            </Link>
+          </div>
+        </CardFooter>
+      </form>
+    </Card>
   );
 }

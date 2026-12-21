@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, ArrowLeft, Loader2, Shield } from "lucide-react";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { AlertCircle, Loader2, RefreshCwIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -17,11 +18,22 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 
 const resetCodeSchema = z.object({
   code: z
@@ -46,19 +58,17 @@ export function VerifyResetCodeForm({
   const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const {
-    register,
     handleSubmit,
     formState: { errors, isSubmitting },
     watch,
     setValue,
   } = useForm<ResetCodeFormData>({
     resolver: zodResolver(resetCodeSchema),
+    defaultValues: { code: "" },
   });
 
-  // Start countdown timer
   useEffect(() => {
     if (countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -86,9 +96,8 @@ export function VerifyResetCodeForm({
           description: "You can now set a new password.",
         });
 
-        // Store the verification token temporarily and redirect to reset password
         if (typeof window !== "undefined") {
-          sessionStorage.setItem("reset_token", data.code); // Use the code as token for now
+          sessionStorage.setItem("reset_token", data.code);
           sessionStorage.setItem("reset_email", email);
         }
 
@@ -127,7 +136,7 @@ export function VerifyResetCodeForm({
           description: "A new reset code has been sent to your email.",
         });
 
-        setCountdown(60); // Start 60-second countdown
+        setCountdown(60);
       } else {
         throw new Error(response.message || "Failed to resend code.");
       }
@@ -146,133 +155,119 @@ export function VerifyResetCodeForm({
     }
   };
 
-  const handleInputChange = (index: number, value: string) => {
-    if (value.length <= 1 && /^\d*$/.test(value)) {
-      const currentCode = watch("code") || "";
-      const newCode = currentCode.split("");
-      newCode[index] = value;
-
-      const finalCode = newCode.join("").slice(0, 6);
-      setValue("code", finalCode);
-
-      // Auto-focus next input
-      if (value && index < 5) {
-        inputRefs.current[index + 1]?.focus();
-      }
-    }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !watch("code")?.[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
   const codeValue = watch("code") || "";
 
   return (
-    <div className={cn("flex flex-col gap-4 sm:gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="space-y-1 text-center sm:space-y-1.5">
-          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-full bg-blue-100 sm:mb-4 sm:size-12">
-            <Shield className="size-5 text-blue-600 sm:size-6" />
-          </div>
-          <CardTitle className="text-lg sm:text-xl">Enter reset code</CardTitle>
-          <CardDescription className="text-sm sm:text-base">
-            We sent a 6-digit code to
-            <br />
-            <span className="font-medium text-foreground">{email}</span>
+    <div className={cn("flex flex-col", className)} {...props}>
+      <Card className="mx-auto w-full max-w-md shadow-sm">
+        <CardHeader className="space-y-1.5">
+          <CardTitle className="text-xl font-semibold">
+            Enter reset code
+          </CardTitle>
+          <CardDescription className="text-sm">
+            Enter the 6-digit code we sent to your email address:{" "}
+            <span className="font-medium text-foreground">
+              {email || "your email"}
+            </span>
+            .
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-4 sm:p-6">
-          {error && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="size-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
 
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="flex flex-col gap-4 sm:gap-6">
-              <div className="grid gap-2 sm:gap-3">
-                <Label htmlFor="code" className="text-center">
-                  Reset code
-                </Label>
-                <div className="flex justify-center gap-1.5 sm:gap-2">
-                  {[...Array(6)].map((_, index) => (
-                    <Input
-                      key={index}
-                      ref={(el) => {
-                        inputRefs.current[index] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={1}
-                      className="size-10 text-center text-base font-semibold sm:size-12 sm:text-lg md:size-14"
-                      value={codeValue[index] || ""}
-                      onChange={(e) => handleInputChange(index, e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(index, e)}
-                      disabled={isLoading}
-                    />
-                  ))}
-                </div>
-                <input type="hidden" {...register("code")} />
-                {errors.code && (
-                  <p className="text-center text-sm text-destructive">
-                    {errors.code.message}
-                  </p>
-                )}
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <CardContent className="space-y-4">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            <Field>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="otp-reset-code">Reset code</FieldLabel>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={handleResendCode}
+                  disabled={isResending || !email || countdown > 0}
+                >
+                  <RefreshCwIcon
+                    className={cn("size-3.5", isResending && "animate-spin")}
+                  />
+                  {countdown > 0
+                    ? `Resend in ${countdown}s`
+                    : isResending
+                      ? "Sending..."
+                      : "Resend Code"}
+                </Button>
               </div>
 
+              <InputOTP
+                id="otp-reset-code"
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
+                value={codeValue}
+                onChange={(value) =>
+                  setValue("code", value, {
+                    shouldValidate: codeValue.length === 6,
+                  })
+                }
+                disabled={isLoading}
+                containerClassName="justify-between pt-1"
+                required
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                </InputOTPGroup>
+                <InputOTPSeparator />
+                <InputOTPGroup>
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+
+              {errors.code && <FieldError>{errors.code.message}</FieldError>}
+
+              <FieldDescription>
+                <Link href="/auth/forgot-password">
+                  Try a different email address
+                </Link>
+              </FieldDescription>
+            </Field>
+          </CardContent>
+
+          <CardFooter className="border-t bg-muted/20 pt-5">
+            <Field className="gap-3">
               <Button
                 type="submit"
-                className="h-10 w-full sm:h-11"
+                className="w-full"
                 disabled={isLoading || isSubmitting || codeValue.length !== 6}
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
+                    <Loader2 className="size-4 animate-spin" />
                     Verifying...
                   </>
                 ) : (
                   "Verify code"
                 )}
               </Button>
-            </div>
-
-            <div className="mt-6 space-y-4">
-              <div className="text-center text-sm">
-                <p className="text-muted-foreground">
-                  Didn&apos;t receive the code?{" "}
-                  {countdown > 0 ? (
-                    <span className="text-muted-foreground">
-                      Resend in {countdown}s
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleResendCode}
-                      disabled={isResending || !email}
-                      className="text-primary underline-offset-4 hover:underline disabled:opacity-50"
-                    >
-                      {isResending ? "Sending..." : "Click to resend"}
-                    </button>
-                  )}
-                </p>
-              </div>
-
-              <div className="text-center">
+              <div className="text-center text-sm text-muted-foreground">
+                Remember your password?{" "}
                 <Link
                   href="/auth/login"
-                  className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                  className="underline underline-offset-4 transition-colors hover:text-primary"
                 >
-                  <ArrowLeft className="size-4" />
                   Back to login
                 </Link>
               </div>
-            </div>
-          </form>
-        </CardContent>
+            </Field>
+          </CardFooter>
+        </form>
       </Card>
     </div>
   );

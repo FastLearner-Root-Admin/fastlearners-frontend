@@ -14,7 +14,14 @@ import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -149,19 +156,19 @@ export function RoleSelectionForm() {
   };
 
   return (
-    <div className="flex flex-col gap-component-lg sm:gap-component-xl">
-      {/* Header */}
-      <div className="flex flex-col items-center gap-component-xs text-center sm:gap-component-sm">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+    <Card className="mx-auto w-full shadow-sm">
+      <CardHeader className="space-y-1.5 text-center">
+        <CardTitle className="text-xl font-semibold sm:text-2xl">
           Select your role
-        </h1>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          Choose how you&apos;ll be using Fast Learners
-        </p>
-      </div>
+        </CardTitle>
+        <CardDescription className="text-sm sm:text-base">
+          Choose how you&apos;ll be using FastLearners.
+        </CardDescription>
+      </CardHeader>
 
-      {/* Role Cards */}
-      <div className="grid grid-cols-1 gap-component-sm sm:grid-cols-2 sm:gap-component-md lg:grid-cols-3">
+      <CardContent className="space-y-6">
+        {/* Role Cards */}
+        <div className="grid grid-cols-1 gap-component-sm sm:grid-cols-2 sm:gap-component-md lg:grid-cols-3">
         {roleOptions.map((option) => {
           const Icon = option.icon;
 
@@ -436,11 +443,13 @@ export function RoleSelectionForm() {
           </CardContent>
         </Card>
       )}
+      </CardContent>
 
-      {/* Info text */}
-      <p className="text-center text-xs text-muted-foreground">
-        Your selection will personalize your learning experience
-      </p>
-    </div>
+      <CardFooter className="justify-center border-t bg-muted/20 pt-5">
+        <p className="text-center text-xs text-muted-foreground">
+          Your selection will personalize your learning experience.
+        </p>
+      </CardFooter>
+    </Card>
   );
 }

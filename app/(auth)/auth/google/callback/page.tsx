@@ -7,6 +7,13 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { identifyUser, trackEvent } from "@/lib/analytics/posthog";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 function GoogleCallbackContent() {
   const router = useRouter();
@@ -113,18 +120,20 @@ function GoogleCallbackContent() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <Loader2 className="mx-auto size-8 animate-spin text-primary" />
-        <h2 className="mt-4 text-lg font-semibold">
-          Completing Google Authentication...
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Please wait while we authenticate your account and complete the
-          process.
-        </p>
-      </div>
-    </div>
+    <AuthLayout>
+      <Card className="mx-auto w-full max-w-md shadow-sm">
+        <CardHeader className="items-center space-y-2 text-center">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <CardTitle className="text-xl font-semibold">
+            Completing Google authentication
+          </CardTitle>
+          <CardDescription className="text-sm">
+            Please wait while we authenticate your account and complete the
+            process.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    </AuthLayout>
   );
 }
 
@@ -132,12 +141,19 @@ export default function GoogleCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="mx-auto size-8 animate-spin text-primary" />
-            <h2 className="mt-4 text-lg font-semibold">Loading...</h2>
-          </div>
-        </div>
+        <AuthLayout>
+          <Card className="mx-auto w-full max-w-md shadow-sm">
+            <CardHeader className="items-center space-y-2 text-center">
+              <Loader2 className="size-8 animate-spin text-primary" />
+              <CardTitle className="text-xl font-semibold">
+                Loading...
+              </CardTitle>
+              <CardDescription className="text-sm">
+                Preparing your authentication session.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </AuthLayout>
       }
     >
       <GoogleCallbackContent />

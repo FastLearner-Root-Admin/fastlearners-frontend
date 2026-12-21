@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { VerifyResetCodeForm } from "@/components/auth/verify-reset-code-form";
 
 function VerifyResetCodeContent() {
@@ -11,11 +12,9 @@ function VerifyResetCodeContent() {
   const email = searchParams.get("email") || "";
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-4 sm:p-6 md:p-8 lg:p-10">
-      <div className="w-full max-w-sm md:max-w-md">
-        <VerifyResetCodeForm email={email} />
-      </div>
-    </div>
+    <AuthLayout>
+      <VerifyResetCodeForm email={email} />
+    </AuthLayout>
   );
 }
 
@@ -23,11 +22,11 @@ export default function VerifyResetCodePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-svh w-full items-center justify-center p-4 sm:p-6 md:p-8 lg:p-10">
-          <div className="flex w-full max-w-sm items-center justify-center md:max-w-md">
-            <Loader2 className="size-6 animate-spin" />
+        <AuthLayout>
+          <div className="flex items-center justify-center p-6">
+            <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
-        </div>
+        </AuthLayout>
       }
     >
       <VerifyResetCodeContent />

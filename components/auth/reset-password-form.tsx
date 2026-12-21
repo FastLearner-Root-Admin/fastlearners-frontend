@@ -25,6 +25,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -156,27 +157,30 @@ export function ResetPasswordForm({
   };
 
   return (
-    <div className={cn("flex flex-col gap-4 sm:gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="space-y-1 text-center sm:space-y-1.5">
-          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-full bg-green-100 sm:mb-4 sm:size-12">
-            <KeyRound className="size-5 text-green-600 sm:size-6" />
+    <div className={cn("flex flex-col", className)} {...props}>
+      <Card className="mx-auto w-full max-w-md shadow-sm">
+        <CardHeader className="space-y-1.5">
+          <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-950/50">
+            <KeyRound className="size-5 text-green-600 dark:text-green-400" />
           </div>
-          <CardTitle className="text-lg sm:text-xl">Set new password</CardTitle>
-          <CardDescription className="text-sm sm:text-base">
-            Create a strong password for your account
+          <CardTitle className="text-xl font-semibold">
+            Set new password
+          </CardTitle>
+          <CardDescription className="text-sm">
+            Create a strong password for your account.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-4 sm:p-6">
-          {error && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="size-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
 
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="flex flex-col gap-4 sm:gap-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+          <CardContent className="space-y-4">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="flex flex-col gap-4 sm:gap-5">
               <div className="grid gap-2 sm:gap-3">
                 <Label htmlFor="password">New password</Label>
                 <div className="relative">
@@ -286,36 +290,39 @@ export function ResetPasswordForm({
                 )}
               </div>
 
-              <Button
-                type="submit"
-                className="h-10 w-full sm:h-11"
-                disabled={
-                  isLoading ||
-                  isSubmitting ||
-                  passwordRequirements.some((req) => !req.met)
-                }
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    Resetting password...
-                  </>
-                ) : (
-                  "Reset password"
-                )}
-              </Button>
             </div>
+          </CardContent>
 
-            <div className="mt-4 text-center text-sm">
+          <CardFooter className="flex-col gap-3 border-t bg-muted/20 pt-5">
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={
+                isLoading ||
+                isSubmitting ||
+                passwordRequirements.some((req) => !req.met)
+              }
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  Resetting password...
+                </>
+              ) : (
+                "Reset password"
+              )}
+            </Button>
+
+            <div className="text-center text-sm text-muted-foreground">
               <Link
                 href="/auth/login"
-                className="px-1 py-2 text-muted-foreground hover:text-foreground"
+                className="underline underline-offset-4 transition-colors hover:text-primary"
               >
                 Back to sign in
               </Link>
             </div>
-          </form>
-        </CardContent>
+          </CardFooter>
+        </form>
       </Card>
     </div>
   );

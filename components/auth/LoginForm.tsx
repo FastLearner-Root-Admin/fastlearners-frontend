@@ -20,6 +20,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -135,24 +136,22 @@ export function LoginForm({
   };
 
   return (
-    <form
-      className={cn(
-        "flex flex-col gap-component-md sm:gap-component-lg",
-        className,
-      )}
-      {...props}
-      onSubmit={handleSubmit(onSubmit)}
-    >
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle>Welcome back</CardTitle>
-          <CardDescription className="text-sm sm:text-base">
-            Login with your Google account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <Card className="mx-auto w-full max-w-md shadow-sm">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="text-xl font-semibold">Welcome back</CardTitle>
+        <CardDescription className="text-sm">
+          Sign in to your FastLearners account or continue with Google.
+        </CardDescription>
+      </CardHeader>
+
+      <form
+        className={cn("flex flex-col", className)}
+        {...props}
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <CardContent className="space-y-4">
           {error && (
-            <Alert variant="destructive" className="mb-2">
+            <Alert variant="destructive">
               <AlertCircle className="size-4" />
               <AlertDescription>{error}</AlertDescription>
             </Alert>
@@ -242,7 +241,7 @@ export function LoginForm({
             </Button>
 
             <div className="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border sm:text-sm">
-              <span className="relative z-10 bg-background px-2 text-muted-foreground">
+              <span className="relative z-10 bg-card px-2 text-muted-foreground">
                 Or continue with
               </span>
             </div>
@@ -277,21 +276,19 @@ export function LoginForm({
             </Button>
           </div>
         </CardContent>
-      </Card>
 
-      {/* <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
-        By clicking continue, you agree to our <Link href="#">Terms of Service</Link> and <Link href="#">Privacy Policy</Link>.
-      </div> */}
-
-      <div className="text-center text-sm">
-        Don&apos;t have an account?{" "}
-        <Link
-          href="/auth/register"
-          className="px-1 py-2 underline underline-offset-4"
-        >
-          Sign up
-        </Link>
-      </div>
-    </form>
+        <CardFooter className="border-t bg-muted/20 pt-5">
+          <div className="w-full text-center text-sm text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/auth/register"
+              className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              Sign up
+            </Link>
+          </div>
+        </CardFooter>
+      </form>
+    </Card>
   );
 }
