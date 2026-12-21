@@ -59,7 +59,7 @@ const roleOptions: RoleOption[] = [
   {
     value: "guest",
     title: "Guest",
-    description: "Explore the platform with limited access",
+    description: "Explore the platform or proceed to Agent registration",
     icon: Globe as any,
     dashboardRoute: "/dashboard",
     iconBg: "bg-slate-500/10",

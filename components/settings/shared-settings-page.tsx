@@ -69,6 +69,11 @@ export function SharedSettingsPage({
         label: "Guardian",
         color: "bg-green-100 text-green-800 border-green-200",
       },
+      agent: {
+        icon: Users,
+        label: "Agent",
+        color: "bg-cyan-100 text-cyan-800 border-cyan-200",
+      },
       teacher: {
         icon: Users,
         label: "Teacher",

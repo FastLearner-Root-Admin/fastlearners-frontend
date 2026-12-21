@@ -127,7 +127,7 @@ export function GuardianDashboard() {
       <motion.div variants={itemVariants}>
         <GlassGreetingCard
           userName={displayName}
-          role="Guardian"
+          role="GUARDIAN"
           level={acceptedCount}
           streak={pendingCount}
           lessonsToday={totalChildren}

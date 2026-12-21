@@ -12,6 +12,31 @@ export const sidebarLinks: SidebarNavItem[] = [
         title: "Dashboard",
         authorizeOnly: UserRole.GUEST,
       },
+      {
+        href: "/dashboard/agent/register",
+        icon: "userPlus",
+        title: "Become an Agent",
+        authorizeOnly: UserRole.GUEST,
+      },
+      // Agent Navigation
+      {
+        href: "/dashboard",
+        icon: "home",
+        title: "Dashboard",
+        authorizeOnly: UserRole.AGENT,
+      },
+      {
+        href: "/dashboard/agent",
+        icon: "trendingUp",
+        title: "Agent Portal",
+        authorizeOnly: UserRole.AGENT,
+      },
+      {
+        href: "/dashboard/tickets",
+        icon: "helpCircle",
+        title: "Support",
+        authorizeOnly: UserRole.AGENT,
+      },
       // Unified Dashboard for Students & Guardians
       {
         href: "/dashboard",
@@ -247,6 +272,18 @@ export const sidebarLinks: SidebarNavItem[] = [
         icon: "settings",
         title: "Settings",
         authorizeOnly: UserRole.GUEST,
+      },
+      {
+        href: "/dashboard/settings",
+        icon: "settings",
+        title: "Settings",
+        authorizeOnly: UserRole.AGENT,
+      },
+      {
+        href: "/dashboard/notifications",
+        icon: "bell",
+        title: "Notifications",
+        authorizeOnly: UserRole.AGENT,
       },
       {
         href: "/dashboard/settings",

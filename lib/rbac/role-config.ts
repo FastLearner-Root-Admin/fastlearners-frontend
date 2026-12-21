@@ -22,6 +22,7 @@ export const ROLE_CONFIGURATIONS: Record<UserRole, RoleConfig> = {
       "/auth/login",
       "/auth/register",
       "/dashboard",
+      "/dashboard/agent/register",
       "/dashboard/settings", // Allow guests to access settings
     ],
     restrictedRoutes: [
@@ -61,7 +62,12 @@ export const ROLE_CONFIGURATIONS: Record<UserRole, RoleConfig> = {
       "/onboarding",
       "/onboarding/complete-profile",
     ],
-    restrictedRoutes: ["/superadmin", "/admin", "/teacher"],
+    restrictedRoutes: [
+      "/dashboard/agent",
+      "/superadmin",
+      "/admin",
+      "/teacher",
+    ],
     requiresOnboarding: false,
     canSwitchRoles: false, // Permanent choice - can only switch from Guest → Student once
   },
@@ -79,9 +85,49 @@ export const ROLE_CONFIGURATIONS: Record<UserRole, RoleConfig> = {
       "/onboarding",
       "/onboarding/complete-profile",
     ],
-    restrictedRoutes: ["/superadmin", "/admin", "/teacher"],
+    restrictedRoutes: [
+      "/dashboard/agent",
+      "/superadmin",
+      "/admin",
+      "/teacher",
+    ],
     requiresOnboarding: false,
     canSwitchRoles: false, // Permanent choice - can only switch from Guest → Guardian once
+  },
+
+  agent: {
+    homeRoute: "/dashboard",
+    allowedRoutes: [
+      "/dashboard",
+      "/dashboard/agent",
+      "/dashboard/settings",
+      "/dashboard/notifications",
+      "/dashboard/tickets",
+      "/profile",
+    ],
+    restrictedRoutes: [
+      "/auth/set-role",
+      "/auth/role",
+      "/role",
+      "/onboarding",
+      "/onboarding/complete-profile",
+      "/dashboard/superadmin",
+      "/dashboard/admin",
+      "/dashboard/teacher",
+      "/dashboard/children",
+      "/dashboard/records",
+      "/dashboard/guardians",
+      "/dashboard/lessons",
+      "/dashboard/subjects",
+      "/dashboard/quizzes",
+      "/dashboard/past-questions",
+      "/dashboard/subscriptions",
+      "/superadmin",
+      "/admin",
+      "/teacher",
+    ],
+    requiresOnboarding: false,
+    canSwitchRoles: false,
   },
 
   teacher: {
@@ -95,7 +141,12 @@ export const ROLE_CONFIGURATIONS: Record<UserRole, RoleConfig> = {
       "/uploads",
       "/profile",
     ],
-    restrictedRoutes: ["/superadmin", "/admin", "/onboarding"],
+    restrictedRoutes: [
+      "/dashboard/agent",
+      "/superadmin",
+      "/admin",
+      "/onboarding",
+    ],
     requiresOnboarding: false,
     canSwitchRoles: false,
     assignedBy: ["superadmin"], // Must be assigned manually by superadmin
@@ -114,6 +165,7 @@ export const ROLE_CONFIGURATIONS: Record<UserRole, RoleConfig> = {
       "/profile",
     ],
     restrictedRoutes: [
+      "/dashboard/agent",
       "/superadmin",
       "/teacher", // Admin cannot access teacher-specific routes
       "/onboarding",
@@ -152,6 +204,7 @@ export const ROLE_HIERARCHY: Record<UserRole, number> = {
   guest: 0,
   student: 1,
   guardian: 1,
+  agent: 1,
   teacher: 2,
   admin: 3,
   superadmin: 4,

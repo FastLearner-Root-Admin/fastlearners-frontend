@@ -41,6 +41,7 @@ export type UserRole =
   | "guest"
   | "student"
   | "guardian"
+  | "agent"
   | "teacher"
   | "admin"
   | "superadmin";

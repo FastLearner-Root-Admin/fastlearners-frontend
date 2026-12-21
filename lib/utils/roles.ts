@@ -4,6 +4,7 @@ export const KNOWN_USER_ROLES: UserRole[] = [
   "guest",
   "student",
   "guardian",
+  "agent",
   "teacher",
   "admin",
   "superadmin",

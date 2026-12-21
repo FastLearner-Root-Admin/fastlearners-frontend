@@ -8,6 +8,7 @@ export enum UserRole {
   GUEST = "guest",
   STUDENT = "student",
   GUARDIAN = "guardian",
+  AGENT = "agent",
   TEACHER = "teacher",
   ADMIN = "admin",
   SUPERADMIN = "superadmin",

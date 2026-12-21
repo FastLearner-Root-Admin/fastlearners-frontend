@@ -12,7 +12,7 @@ function isValidRole(role: RoleFetchResult): role is UserRole {
     role !== null &&
     role !== "UNAUTHORIZED" &&
     typeof role === "string" &&
-    ["guest", "student", "guardian", "teacher", "admin", "superadmin"].includes(
+    ["guest", "student", "guardian", "agent", "teacher", "admin", "superadmin"].includes(
       role,
     )
   );
@@ -68,6 +68,7 @@ async function getUserRoleFromBackend(
         "guest",
         "student",
         "guardian",
+        "agent",
         "teacher",
         "admin",
         "superadmin",
@@ -101,7 +102,7 @@ async function getUserRoleFromBackend(
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const pathname = request.nextUrl.pathname.replace(/\/{2,}/g, "/");
 
   // Skip role verification for static assets to prevent timeouts
   const staticAssetExtensions = [
@@ -280,7 +281,8 @@ export async function middleware(request: NextRequest) {
     }
 
     const minimalUser: User = { role: [validRole] } as User; // Minimal user object for RBAC check
-    if (!RBACUtils.canAccessRoute(minimalUser, pathname)) {
+    const isAgentRegisterPath = pathname === "/dashboard/agent/register";
+    if (!isAgentRegisterPath && !RBACUtils.canAccessRoute(minimalUser, pathname)) {
       const homeRoute = RBACUtils.getHomeRoute(validRole);
       if (debug) {
         console.log(

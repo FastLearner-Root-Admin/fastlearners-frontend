@@ -74,6 +74,17 @@ export function LoginForm({
       if (!userRole) {
         // No role assigned yet → redirect to role selection
         redirectPath = "/auth/set-role";
+      } else if (typeof window !== "undefined") {
+        const callbackUrl = new URLSearchParams(window.location.search).get(
+          "callbackUrl",
+        );
+        if (
+          callbackUrl &&
+          callbackUrl.startsWith("/") &&
+          !callbackUrl.startsWith("//")
+        ) {
+          redirectPath = callbackUrl;
+        }
       }
       // Note: Both student and guardian go to /dashboard
       // The dashboard page will render the appropriate component based on role

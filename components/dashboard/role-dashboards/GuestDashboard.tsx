@@ -9,6 +9,7 @@ import {
   Award,
   Bell,
   BookOpen,
+  Briefcase,
   CheckCircle2,
   Compass,
   CreditCard,
@@ -215,11 +216,38 @@ export function GuestDashboard() {
       <motion.div variants={itemVariants}>
         <GlassGreetingCard
           userName={displayName}
-          role="Guest"
+          role="GUEST"
           level={1}
-          streak={0}
-          lessonsToday={0}
+          showStats={false}
         />
+      </motion.div>
+
+      {/* Agent Partner Registration CTA */}
+      <motion.div variants={itemVariants}>
+        <Card className="border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-background to-cyan-50/60 dark:border-emerald-900/40 dark:from-emerald-950/25 dark:via-background dark:to-cyan-950/20">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <Briefcase className="size-5" />
+              </div>
+              <div className="space-y-1">
+                <CardTitle className="text-lg">
+                  Become a FastLearners Agent
+                </CardTitle>
+                <CardDescription>
+                  Partner with FastLearners as a registered agent, get your
+                  unique referral code, and earn commission on referrals.
+                </CardDescription>
+              </div>
+            </div>
+            <Button asChild className="shrink-0">
+              <Link href="/dashboard/agent/register">
+                Register as Agent
+                <ArrowRight className="ml-1.5 size-4" />
+              </Link>
+            </Button>
+          </CardHeader>
+        </Card>
       </motion.div>
 
       {/* Top 4 Stats Grid */}

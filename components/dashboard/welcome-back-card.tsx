@@ -39,6 +39,8 @@ export function WelcomeBackCard({ className }: WelcomeBackCardProps) {
         return <GraduationCap className="size-6" />;
       case "guardian":
         return <Shield className="size-6" />;
+      case "agent":
+        return <TrendingUp className="size-6" />;
       case "teacher":
         return <Users className="size-6" />;
       case "admin":
@@ -56,6 +58,8 @@ export function WelcomeBackCard({ className }: WelcomeBackCardProps) {
         return "from-blue-500 to-blue-700";
       case "guardian":
         return "from-green-500 to-green-700";
+      case "agent":
+        return "from-cyan-500 to-teal-700";
       case "teacher":
         return "from-purple-500 to-purple-700";
       case "admin":

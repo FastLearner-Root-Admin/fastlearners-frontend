@@ -40,11 +40,21 @@ export function RegisterForm({
   const {
     register,
     handleSubmit,
+    setValue,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const refCode = params.get("referral_code") || params.get("ref");
+    if (refCode) {
+      setValue("referral_code", refCode.trim().slice(0, 8));
+    }
+  }, [setValue]);
 
   const onSubmit = async (data: RegisterFormData) => {
     try {

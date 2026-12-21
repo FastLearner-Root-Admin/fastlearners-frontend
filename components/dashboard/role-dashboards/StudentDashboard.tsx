@@ -314,7 +314,7 @@ export function StudentDashboard() {
       <motion.div variants={itemVariants}>
         <GlassGreetingCard
           userName={dashboardData?.name || "Student"}
-          role="Student"
+          role="STUDENT"
           level={5}
           streak={7}
           lessonsToday={3}

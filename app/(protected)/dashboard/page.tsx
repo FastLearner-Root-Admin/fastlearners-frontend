@@ -9,6 +9,7 @@ import { getPrimaryRole } from "@/lib/utils/roles";
 import { Button } from "@/components/ui/button";
 import {
   AdminDashboard,
+  AgentDashboard,
   GuardianDashboard,
   GuestDashboard,
   StudentDashboard,
@@ -64,6 +65,8 @@ function RoleDashboard({ userRole }: { userRole: string }) {
       return <SuperAdminDashboard />;
     case "guest":
       return <GuestDashboard />;
+    case "agent":
+      return <AgentDashboard />;
     default:
       return (
         <motion.div

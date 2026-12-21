@@ -439,6 +439,50 @@ export const roleNavigationConfig: Record<UserRole, RoleNavigationConfig> = {
     },
   },
 
+  agent: {
+    role: "agent",
+    sidebarSections: [
+      {
+        title: "OVERVIEW",
+        items: [
+          {
+            href: "/dashboard",
+            icon: "dashboard",
+            title: "Dashboard",
+          },
+          {
+            href: "/dashboard/agent",
+            icon: "trendingUp",
+            title: "Agent Portal",
+          },
+        ],
+      },
+      {
+        title: "ACCOUNT",
+        items: [
+          {
+            href: "/dashboard/tickets",
+            icon: "helpCircle",
+            title: "Support",
+          },
+          {
+            href: "/dashboard/settings",
+            icon: "settings",
+            title: "Settings",
+          },
+        ],
+      },
+    ],
+    quickActions: [
+      {
+        title: "Agent Portal",
+        icon: "trendingUp",
+        href: "/dashboard/agent",
+        description: "View referrals and commission",
+      },
+    ],
+  },
+
   superadmin: {
     role: "superadmin",
     sidebarSections: [

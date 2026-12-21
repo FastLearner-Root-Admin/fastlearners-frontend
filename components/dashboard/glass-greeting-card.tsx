@@ -34,6 +34,7 @@ interface GlassGreetingCardProps {
   lessonsToday?: number;
   className?: string;
   currentClass?: string | null;
+  showStats?: boolean;
 }
 
 const periodConfig = {
@@ -118,6 +119,7 @@ export function GlassGreetingCard({
   lessonsToday = 3,
   className,
   currentClass,
+  showStats = true,
 }: GlassGreetingCardProps) {
   const [timeData, setTimeData] = useState<TimeData | null>(null);
   const [showHelloAnimation, setShowHelloAnimation] = useState(true);
@@ -323,7 +325,10 @@ export function GlassGreetingCard({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="mb-6 flex flex-wrap items-center gap-3"
+            className={cn(
+              "flex flex-wrap items-center gap-3",
+              showStats && "mb-6",
+            )}
           >
             {/* Role badge */}
             <Badge
@@ -355,32 +360,34 @@ export function GlassGreetingCard({
           </motion.div>
 
           {/* Stats row */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="flex flex-wrap items-center gap-3"
-          >
-            {/* Streak stat */}
-            <div className="flex items-center gap-2 rounded-xl border border-gray-300/50 bg-white/50 px-4 py-2.5 backdrop-blur-md transition-all hover:bg-white/70 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15">
-              <Flame className="size-5 text-orange-500" />
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-gray-800 dark:text-white">
-                  {streak} day streak
-                </span>
+          {showStats && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-wrap items-center gap-3"
+            >
+              {/* Streak stat */}
+              <div className="flex items-center gap-2 rounded-xl border border-gray-300/50 bg-white/50 px-4 py-2.5 backdrop-blur-md transition-all hover:bg-white/70 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15">
+                <Flame className="size-5 text-orange-500" />
+                <div className="flex flex-col">
+                  <span className="text-sm font-semibold text-gray-800 dark:text-white">
+                    {streak} day streak
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {/* Lessons today stat */}
-            <div className="flex items-center gap-2 rounded-xl border border-gray-300/50 bg-white/50 px-4 py-2.5 backdrop-blur-md transition-all hover:bg-white/70 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15">
-              <BookOpen className="size-5 text-emerald-500" />
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-gray-800 dark:text-white">
-                  {lessonsToday} lessons today
-                </span>
+              {/* Lessons today stat */}
+              <div className="flex items-center gap-2 rounded-xl border border-gray-300/50 bg-white/50 px-4 py-2.5 backdrop-blur-md transition-all hover:bg-white/70 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15">
+                <BookOpen className="size-5 text-emerald-500" />
+                <div className="flex flex-col">
+                  <span className="text-sm font-semibold text-gray-800 dark:text-white">
+                    {lessonsToday} lessons today
+                  </span>
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          )}
         </div>
 
         {/* Decorative floating orbs */}

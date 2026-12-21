@@ -67,6 +67,7 @@ export function UserRoleForm({ user }: UserRoleFormProps) {
       guest: [UserRole.GUEST],
       student: [UserRole.STUDENT],
       guardian: [UserRole.GUARDIAN],
+      agent: [UserRole.AGENT],
       teacher: [UserRole.TEACHER],
       admin: [UserRole.ADMIN],
       superadmin: [UserRole.SUPERADMIN],
@@ -85,6 +86,8 @@ export function UserRoleForm({ user }: UserRoleFormProps) {
         return UserRole.STUDENT;
       case "guardian":
         return UserRole.GUARDIAN;
+      case "agent":
+        return UserRole.AGENT;
       case "teacher":
         return UserRole.TEACHER;
       case "admin":
