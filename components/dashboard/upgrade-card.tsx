@@ -15,7 +15,7 @@ export function UpgradeCard() {
   const { user } = useAuthStore();
   const completion = user ? calculateProfileCompletion(user) : 0;
 
-  if (!user || completion === 100) {
+  if (!user || user.role?.[0] === "guest" || completion === 100) {
     return null;
   }
 

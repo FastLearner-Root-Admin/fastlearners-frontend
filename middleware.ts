@@ -204,15 +204,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // 5. Handle guest users who need role selection
-  if (userRole === "guest") {
-    if (
-      !pathname.startsWith("/auth/set-role") &&
-      !pathname.startsWith("/guest")
-    ) {
-      return NextResponse.redirect(new URL("/auth/set-role", request.url));
-    }
-    return NextResponse.next();
+  // 5. Block non-admin authenticated users with an assigned role from role-changing routes
+  const isRoleChangeRoute =
+    pathname.startsWith("/auth/set-role") ||
+    pathname.startsWith("/auth/role") ||
+    pathname === "/role";
+
+  if (
+    isRoleChangeRoute &&
+    isValidRole(userRole) &&
+    userRole !== "admin" &&
+    userRole !== "superadmin"
+  ) {
+    return NextResponse.redirect(
+      new URL(RBACUtils.getHomeRoute(userRole), request.url),
+    );
   }
 
   // 6. Check role-based route access

@@ -70,8 +70,8 @@ export function LoginForm({
       const userRole = user.role?.[0]; // Primary role
       let redirectPath = "/dashboard"; // Default
 
-      if (!userRole || userRole === "guest") {
-        // No role or guest role → redirect to role selection
+      if (!userRole) {
+        // No role assigned yet → redirect to role selection
         redirectPath = "/auth/set-role";
       }
       // Note: Both student and guardian go to /dashboard

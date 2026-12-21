@@ -209,21 +209,19 @@ export function DashboardSidebar({ links }: DashboardSidebarProps) {
 
         <div className="shrink-0 border-t border-border/40 p-component-sm xl:p-4">
                 {isSidebarExpanded ? (
-                  isGuest ? (
+                  user ? (
+                    <NavUser
+                      user={{
+                        name: user.name,
+                        email: user.email,
+                        image: user.image,
+                        avatar: user.avatar,
+                        role: user.role,
+                      }}
+                    />
+                  ) : isGuest ? (
                     <UpgradeCard />
-                  ) : (
-                    user && (
-                      <NavUser
-                        user={{
-                          name: user.name,
-                          email: user.email,
-                          image: user.image,
-                          avatar: user.avatar,
-                          role: user.role,
-                        }}
-                      />
-                    )
-                  )
+                  ) : null
                 ) : null}
 
                 {/* {isSidebarExpanded && (
@@ -375,21 +373,19 @@ export function MobileSheetSidebar({ links }: DashboardSidebarProps) {
                 })}
 
                 <div className="mt-auto">
-                  {isGuest ? (
+                  {user ? (
+                    <NavUser
+                      user={{
+                        name: user.name,
+                        email: user.email,
+                        image: user.image,
+                        avatar: user.avatar,
+                        role: user.role,
+                      }}
+                    />
+                  ) : isGuest ? (
                     <UpgradeCard />
-                  ) : (
-                    user && (
-                      <NavUser
-                        user={{
-                          name: user.name,
-                          email: user.email,
-                          image: user.image,
-                          avatar: user.avatar,
-                          role: user.role,
-                        }}
-                      />
-                    )
-                  )}
+                  ) : null}
                 </div>
               </nav>
             </div>

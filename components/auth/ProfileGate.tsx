@@ -43,9 +43,11 @@ export function ProfileGate({ children }: ProfileGateProps) {
 
   const isComplete = useMemo(() => {
     if (!user) return true;
-    // Admins and superadmins bypass profile completeness checks
+    // Admins, superadmins, and guests bypass profile completeness gating
     const role = user.role?.[0];
-    if (role === "admin" || role === "superadmin") return true;
+    if (role === "admin" || role === "superadmin" || role === "guest") {
+      return true;
+    }
     return isProfileComplete(user);
   }, [user]);
 

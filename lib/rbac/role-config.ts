@@ -17,21 +17,32 @@ export interface RoleConfig {
 
 export const ROLE_CONFIGURATIONS: Record<UserRole, RoleConfig> = {
   guest: {
-    homeRoute: "/onboarding",
+    homeRoute: "/dashboard",
     allowedRoutes: [
       "/auth/login",
       "/auth/register",
-      "/auth/set-role",
-      "/onboarding",
-      "/onboarding/complete-profile",
-      "/auth",
-      "/auth/role", // Role selection during onboarding (legacy)
-      "/role", // Role selection during onboarding (legacy)
+      "/dashboard",
       "/dashboard/settings", // Allow guests to access settings
     ],
-    restrictedRoutes: ["/dashboard", "/superadmin", "/admin", "/teacher"],
-    requiresOnboarding: true,
-    canSwitchRoles: true, // Can choose student or guardian once
+    restrictedRoutes: [
+      "/auth/set-role",
+      "/auth/role",
+      "/role",
+      "/onboarding",
+      "/onboarding/complete-profile",
+      "/dashboard/superadmin",
+      "/dashboard/admin",
+      "/dashboard/teacher",
+      "/dashboard/children",
+      "/dashboard/records",
+      "/dashboard/guardians",
+      "/dashboard/tickets",
+      "/superadmin",
+      "/admin",
+      "/teacher",
+    ],
+    requiresOnboarding: false,
+    canSwitchRoles: false, // Role changes are admin-only once a role is assigned
   },
 
   student: {

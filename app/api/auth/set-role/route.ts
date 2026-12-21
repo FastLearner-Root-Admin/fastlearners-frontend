@@ -44,14 +44,12 @@ export async function POST(req: NextRequest) {
     const profData = await prof.json();
 
     const res = NextResponse.json(
-      { ...data, user: profData?.content?.user },
+      { ...data, user: profData?.content?.user || data?.content?.user || null },
       { status: 200 },
     );
-    if (profData?.content?.user) {
-      const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000; // 7 days
-      setAuthCookiesServer(res, { token, expiresAt });
-      clearRegTokenServer(res);
-    }
+    const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000; // 7 days
+    setAuthCookiesServer(res, { token, expiresAt });
+    clearRegTokenServer(res);
     return res;
   } catch (e: any) {
     return NextResponse.json(

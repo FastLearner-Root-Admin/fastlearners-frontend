@@ -5,7 +5,7 @@ export const metadata = {
 };
 
 const currentBenefits = [
-  "English Language and General Mathematics curriculum coverage.",
+  "Access to all available subjects with complete curriculum coverage.",
   "Interactive lesson notes.",
   "Concept and lesson-based exercises through the test engine.",
   "Performance and progress reporting.",
@@ -14,17 +14,17 @@ const currentBenefits = [
 const pricingPhases = [
   {
     phase: "Phase One: Partial Release",
-    timing: "Current",
+    timing: "Completed",
     price: "₦1,000 per month",
     details:
-      "This is the current subscription package while FastLearners is in partial release.",
+      "This was the initial subscription package while FastLearners was in partial release.",
   },
   {
     phase: "Phase Two: Full Subjects Release",
-    timing: "Planned for September",
+    timing: "Current",
     price: "₦3,000 per month",
     details:
-      "This phase is planned to include access to all available subjects with complete curriculum coverage, interactive notes, exercises, and reporting.",
+      "This phase includes access to all available subjects with complete curriculum coverage, interactive notes, exercises, and reporting.",
   },
   {
     phase: "Phase Three: Full Learning Experience",
@@ -60,6 +60,23 @@ const plannedPackages = [
     discount: "15%",
     amountPayable: "₦51,000",
   },
+];
+
+const couponTerms = [
+  "Coupons provide discounts on eligible subscription packages.",
+  "Agent-linked coupons generally apply to the first eligible subscription only.",
+  "Each coupon is subject to its stated discount, eligibility criteria, validity and usage conditions, which will be verified before application.",
+  "Where a discount depends on continued eligibility, the verification process, standard renewal price and any changes to subscription benefits will be disclosed.",
+  "Unless otherwise stated, coupons apply only to the first eligible subscription; subsequent renewals attract the prevailing standard price.",
+];
+
+const voucherTerms = [
+  "Vouchers provide sponsor-funded subscription benefits to beneficiaries approved by the sponsor.",
+  "The sponsor determines beneficiaries, eligibility criteria, verification requirements, covered packages, benefit duration and other conditions.",
+  "Voucher validity and eligibility will be verified before redemption.",
+  "Any amount payable by the beneficiary, covered benefits and duration will be disclosed before activation.",
+  "After the voucher expires, continued access requires renewal at the prevailing standard price.",
+  "Changes to subscription benefits or eligibility will be communicated before they take effect.",
 ];
 
 const nonRefundableCases = [
@@ -109,9 +126,9 @@ export default function PricingRefundPolicyPage() {
             2. Current Subscription Pricing
           </h2>
           <p className="leading-relaxed text-muted-foreground">
-            The current Phase One partial-release subscription is{" "}
+            The current Phase Two full-subjects release subscription is{" "}
             <span className="font-semibold text-foreground">
-              ₦1,000 per month
+              ₦3,000 per month
             </span>
             . This package currently includes:
           </p>
@@ -156,6 +173,9 @@ export default function PricingRefundPolicyPage() {
               </tbody>
             </table>
           </div>
+          <p className="font-semibold text-foreground">
+            We are Currently in Phase 2
+          </p>
           <p className="leading-relaxed text-muted-foreground">
             Existing subscribers will be notified at least one month before a
             new pricing phase takes effect, where applicable.
@@ -204,7 +224,39 @@ export default function PricingRefundPolicyPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            5. Billing Terms
+            5. Coupons and Vouchers
+          </h2>
+          <p className="italic leading-relaxed text-muted-foreground">
+            Terms governing promotional discounts and sponsor-funded subscription
+            benefits.
+          </p>
+
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">
+              5.1. Coupons
+            </h3>
+            <ol className="list-[lower-alpha] space-y-2 pl-6 text-muted-foreground">
+              {couponTerms.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">
+              5.2. Vouchers
+            </h3>
+            <ol className="list-[lower-alpha] space-y-2 pl-6 text-muted-foreground">
+              {voucherTerms.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            6. Billing Terms
           </h2>
           <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
             <li>Subscriptions are charged in advance.</li>
@@ -224,7 +276,7 @@ export default function PricingRefundPolicyPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            6. Refund Policy
+            7. Refund Policy
           </h2>
           <p className="leading-relaxed text-muted-foreground">
             All subscription payments are generally final and non-refundable.
@@ -239,7 +291,7 @@ export default function PricingRefundPolicyPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            7. Refund Exceptions
+            8. Refund Exceptions
           </h2>
           <p className="leading-relaxed text-muted-foreground">
             Refunds may be considered only in limited cases, including:
@@ -258,7 +310,7 @@ export default function PricingRefundPolicyPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            8. Approved Refunds
+            9. Approved Refunds
           </h2>
           <p className="leading-relaxed text-muted-foreground">
             Approved refunds will be processed through the original payment
@@ -271,7 +323,7 @@ export default function PricingRefundPolicyPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            9. Cancellation
+            10. Cancellation
           </h2>
           <p className="leading-relaxed text-muted-foreground">
             Users may cancel future renewals at any time through the supported
@@ -284,7 +336,7 @@ export default function PricingRefundPolicyPage() {
 
         <section className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            10. Pricing Changes
+            11. Pricing Changes
           </h2>
           <p className="leading-relaxed text-muted-foreground">
             FastLearners may revise subscription pricing as the platform grows

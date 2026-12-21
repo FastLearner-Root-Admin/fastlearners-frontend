@@ -137,10 +137,10 @@ export function RoleSelectionForm() {
       const selectedOption = roleOptions.find((opt) => opt.value === role);
       const dashboardRoute = selectedOption?.dashboardRoute || "/dashboard";
 
-      // Use replace to prevent back navigation to onboarding
+      // Hard navigation ensures freshly set HttpOnly auth cookies are included on the request
       setTimeout(() => {
-        router.replace(dashboardRoute);
-      }, 500);
+        window.location.replace(dashboardRoute);
+      }, 300);
     } catch (error: any) {
       toast.dismiss("role-setup");
       toast.error(error?.message || "Failed to set role. Please try again.");
@@ -404,7 +404,7 @@ export function RoleSelectionForm() {
                       toast.dismiss("guardian");
                       toast.success(data?.message || "Role set successfully!");
                       if (data?.user) setUser(data.user);
-                      router.replace("/dashboard");
+                      window.location.replace("/dashboard");
                     } else if (response.status === 422) {
                       // Show inline validation errors if provided
                       const fieldErrors = (data?.errors || {}) as Record<

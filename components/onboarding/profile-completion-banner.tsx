@@ -18,7 +18,7 @@ export const ProfileCompletionBanner: React.FC = () => {
   const [missingFields, setMissingFields] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || user.role?.[0] === "guest") {
       setIsVisible(false);
       return;
     }

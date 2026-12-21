@@ -5,6 +5,13 @@ export const sidebarLinks: SidebarNavItem[] = [
   {
     title: "MENU",
     items: [
+      // Guest Navigation
+      {
+        href: "/dashboard",
+        icon: "home",
+        title: "Dashboard",
+        authorizeOnly: UserRole.GUEST,
+      },
       // Unified Dashboard for Students & Guardians
       {
         href: "/dashboard",
@@ -235,6 +242,12 @@ export const sidebarLinks: SidebarNavItem[] = [
     title: "OPTIONS",
     items: [
       // Unified settings - students and guardians use main dashboard
+      {
+        href: "/dashboard/settings",
+        icon: "settings",
+        title: "Settings",
+        authorizeOnly: UserRole.GUEST,
+      },
       {
         href: "/dashboard/settings",
         icon: "settings",

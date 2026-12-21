@@ -65,12 +65,6 @@ export function ProtectedRoute({
         return;
       }
 
-      // Guest users with incomplete profiles should be redirected
-      if (user.role[0] === "guest" && !isProfileComplete()) {
-        router.push("/onboarding");
-        return;
-      }
-
       // Prevent access to onboarding routes if profile is complete
       if (
         window.location.pathname.startsWith("/onboarding") &&
