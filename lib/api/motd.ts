@@ -1,5 +1,35 @@
-import { ApiResponse } from "@/lib/types/auth";
+import { ApiResponse, UserRole } from "@/lib/types/auth";
 import { Motd, AdminMotd, CreateMotdData } from "@/lib/types/motd";
+
+export function isMotdForRole(
+  motd: Motd | null | undefined,
+  role: UserRole | null | undefined,
+): boolean {
+  if (!motd) return false;
+  const audience = motd.audience?.trim().toLowerCase();
+  if (!audience || audience === "all") return true;
+  if (!role) return false;
+
+  switch (audience) {
+    case "students":
+    case "student":
+      return role === "student";
+    case "guardians":
+    case "guardian":
+      return role === "guardian";
+    case "agents":
+    case "agent":
+      return role === "agent";
+    case "admins":
+    case "admin":
+      return role === "admin" || role === "superadmin";
+    case "app_users":
+    case "app_users_students":
+      return role !== "admin" && role !== "superadmin";
+    default:
+      return false;
+  }
+}
 
 export async function getMotd(): Promise<ApiResponse<{ motd: Motd | null }>> {
   try {

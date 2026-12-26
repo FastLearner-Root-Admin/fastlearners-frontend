@@ -834,7 +834,7 @@ export function ProfileForm({ onSuccess }: ProfileFormProps) {
               <CardContent className="grid gap-6 p-6 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="child_email">
-                    Child&apos;s Email Address
+                    Child&apos;s Email Address (optional)
                   </Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
@@ -860,7 +860,9 @@ export function ProfileForm({ onSuccess }: ProfileFormProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="child_phone">Child&apos;s Phone Number</Label>
+                  <Label htmlFor="child_phone">
+                    Child&apos;s Phone Number (optional)
+                  </Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
                     <Input

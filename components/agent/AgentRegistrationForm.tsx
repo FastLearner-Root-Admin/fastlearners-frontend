@@ -232,7 +232,10 @@ export function AgentRegistrationForm() {
       return;
     }
 
-    if (res.errors && typeof res.errors === "object") {
+    let detailMessage: string | null = null;
+    if (typeof (res as any).errors === "string" && (res as any).errors.trim()) {
+      detailMessage = (res as any).errors.trim();
+    } else if (res.errors && typeof res.errors === "object") {
       const validFields = new Set<keyof AgentRegistrationFormValues>([
         "name",
         "username",
@@ -247,21 +250,28 @@ export function AgentRegistrationForm() {
       ]);
 
       Object.entries(res.errors).forEach(([field, messages]) => {
-        if (
-          validFields.has(field as keyof AgentRegistrationFormValues) &&
-          Array.isArray(messages) &&
-          messages[0]
-        ) {
+        const firstMsg = Array.isArray(messages)
+          ? messages[0]
+          : typeof messages === "string"
+            ? messages
+            : null;
+        if (validFields.has(field as keyof AgentRegistrationFormValues) && firstMsg) {
           setError(field as keyof AgentRegistrationFormValues, {
             type: "server",
-            message: messages[0],
+            message: firstMsg,
           });
+        } else if (firstMsg && !detailMessage) {
+          detailMessage = firstMsg;
         }
       });
     }
 
-    const message =
+    const baseMessage =
       res.message || "Failed to create agent account. Please try again.";
+    const message =
+      detailMessage && detailMessage !== baseMessage
+        ? `${baseMessage} (${detailMessage})`
+        : baseMessage;
     setServerError(message);
     showApiToast(res.type ?? "error", message);
     setIsSubmitting(false);

@@ -215,14 +215,9 @@ export function validateProfileEdit(
 
   // 9. Role-based field requirements (use roleForValidation which is the effective role)
   if (roleForValidation === "guardian") {
-    // Guardian-specific: child_email and child_phone are required
+    // Guardian-specific: child_email and child_phone are optional
     const childEmail = cleanedData.child_email;
-    if (
-      !childEmail ||
-      (typeof childEmail === "string" && childEmail.trim() === "")
-    ) {
-      errors.child_email = ["Child Email is required for guardians."];
-    } else if (typeof childEmail === "string") {
+    if (typeof childEmail === "string" && childEmail.trim() !== "") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(childEmail.trim())) {
         errors.child_email = [
@@ -231,15 +226,18 @@ export function validateProfileEdit(
       } else {
         cleanedData.child_email = childEmail.trim();
       }
+    } else if (
+      childEmail !== undefined &&
+      childEmail !== null &&
+      typeof childEmail !== "string"
+    ) {
+      errors.child_email = [
+        "The child email field must be a valid email address.",
+      ];
     }
 
     const childPhone = cleanedData.child_phone;
-    if (
-      !childPhone ||
-      (typeof childPhone === "string" && childPhone.trim() === "")
-    ) {
-      errors.child_phone = ["Child Phone is required for guardians."];
-    } else if (typeof childPhone === "string") {
+    if (typeof childPhone === "string" && childPhone.trim() !== "") {
       const phoneTrimmed = childPhone.trim();
       if (phoneTrimmed.length < 8) {
         errors.child_phone = [
@@ -248,7 +246,11 @@ export function validateProfileEdit(
       } else {
         cleanedData.child_phone = phoneTrimmed;
       }
-    } else {
+    } else if (
+      childPhone !== undefined &&
+      childPhone !== null &&
+      typeof childPhone !== "string"
+    ) {
       errors.child_phone = ["The child phone field must be a string."];
     }
 
@@ -353,13 +355,9 @@ export function validateProfileEdit(
   // 10. Clean up data: remove empty strings, null, undefined for optional fields
   Object.keys(cleanedData).forEach((key) => {
     const value = cleanedData[key];
-    // Keep phone and guardian-specific fields even if empty (they're handled above)
+    // Keep phone even if empty (handled above)
     // Role is already handled and removed if needed
-    if (key === "phone" || key === "child_email" || key === "child_phone") {
-      // Only remove if it's an empty string and not required
-      if (value === "" && roleForValidation !== "guardian") {
-        delete cleanedData[key];
-      }
+    if (key === "phone") {
       return;
     }
     // Remove undefined, null, or empty strings for other fields

@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 
-import { getMotd } from "@/lib/api/motd";
+import { getMotd, isMotdForRole } from "@/lib/api/motd";
 import { Motd } from "@/lib/types/motd";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -132,8 +132,14 @@ export function GuestDashboard() {
     const fetchMotd = async () => {
       try {
         const res = await getMotd();
-        if (res.success && res.content?.motd) {
+        if (
+          res.success &&
+          res.content?.motd &&
+          isMotdForRole(res.content.motd, "guest")
+        ) {
           setMotd(res.content.motd);
+        } else {
+          setMotd(null);
         }
       } catch {
         // Ignore MOTD errors on guest dashboard

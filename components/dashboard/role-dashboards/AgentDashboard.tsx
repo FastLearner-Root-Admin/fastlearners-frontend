@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import {
   AlertCircle,
   BadgeCheck,
+  Bell,
   Briefcase,
   Building2,
   Calendar,
@@ -23,11 +24,14 @@ import {
   User,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { getAgentDashboard } from "@/lib/api/agent";
+import { getMotd, isMotdForRole } from "@/lib/api/motd";
 import { AgentDashboardContent } from "@/lib/types/agent";
+import type { Motd } from "@/lib/types/motd";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,6 +81,40 @@ export function AgentDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [motd, setMotd] = useState<Motd | null>(null);
+  const [motdDismissed, setMotdDismissed] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    const dismissedKey = `motd_dismissed_${user.id}`;
+    const isDismissed = sessionStorage.getItem(dismissedKey) === "true";
+    setMotdDismissed(isDismissed);
+
+    if (isDismissed) return;
+    const fetchMotd = async () => {
+      try {
+        const res = await getMotd();
+        if (
+          res.success &&
+          res.content?.motd &&
+          isMotdForRole(res.content.motd, "agent")
+        ) {
+          setMotd(res.content.motd);
+        } else {
+          setMotd(null);
+        }
+      } catch {
+        // Ignore MOTD errors on agent dashboard
+      }
+    };
+    fetchMotd();
+  }, [user]);
+
+  const handleDismissMotd = () => {
+    if (!user) return;
+    sessionStorage.setItem(`motd_dismissed_${user.id}`, "true");
+    setMotdDismissed(true);
+  };
 
   const loadDashboard = useCallback(async () => {
     setIsLoading(true);
@@ -174,6 +212,37 @@ export function AgentDashboard() {
       animate="visible"
       className="dashboard-spacing space-y-6"
     >
+      {/* MOTD Banner */}
+      {motd && !motdDismissed && (
+        <motion.div variants={itemVariants}>
+          <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900/50 dark:bg-amber-900/20">
+            <CardContent className="flex items-start justify-between p-4">
+              <div className="flex gap-3">
+                <div className="mt-1 rounded-full bg-amber-100 p-2 dark:bg-amber-900/50">
+                  <Bell className="size-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-amber-900 dark:text-amber-100">
+                    {motd.title}
+                  </h4>
+                  <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">
+                    {motd.message}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleDismissMotd}
+                className="text-amber-700 hover:bg-amber-200/50 hover:text-amber-900 dark:text-amber-300 dark:hover:bg-amber-800/50 dark:hover:text-amber-100"
+              >
+                <X className="size-4" />
+              </Button>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
       {/* Greeting Banner */}
       <motion.div variants={itemVariants}>
         <GlassGreetingCard

@@ -28,8 +28,6 @@ const REQUIRED_FIELDS: Record<string, string[]> = {
     "country",
     "state",
     "city",
-    "child_email",
-    "child_phone",
   ],
 };
 

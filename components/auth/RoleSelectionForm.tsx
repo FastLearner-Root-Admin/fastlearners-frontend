@@ -94,10 +94,18 @@ export function RoleSelectionForm() {
     if (!formData.phone.trim() || formData.phone.trim().length < 10)
       e.phone = "Valid phone is required";
     if (!emailRe.test(formData.email.trim())) e.email = "Valid email required";
-    if (!emailRe.test(formData.child_email.trim()))
+    if (
+      formData.child_email.trim() &&
+      !emailRe.test(formData.child_email.trim())
+    ) {
       e.child_email = "Valid child email required";
-    if (!formData.child_phone.trim() || formData.child_phone.trim().length < 10)
+    }
+    if (
+      formData.child_phone.trim() &&
+      formData.child_phone.trim().length < 10
+    ) {
       e.child_phone = "Valid child phone required";
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -283,7 +291,7 @@ export function RoleSelectionForm() {
                 )}
               </div>
               <div>
-                <Label htmlFor="child_email">Child&apos;s Email</Label>
+                <Label htmlFor="child_email">Child&apos;s Email (optional)</Label>
                 <Input
                   id="child_email"
                   type="email"
@@ -300,7 +308,7 @@ export function RoleSelectionForm() {
                 )}
               </div>
               <div>
-                <Label htmlFor="child_phone">Child&apos;s Phone</Label>
+                <Label htmlFor="child_phone">Child&apos;s Phone (optional)</Label>
                 <Input
                   id="child_phone"
                   type="tel"
@@ -386,9 +394,11 @@ export function RoleSelectionForm() {
                       name: formData.name.trim(),
                       phone: formData.phone.trim(),
                       email: formData.email.trim(),
-                      child_email: formData.child_email.trim(),
-                      child_phone: formData.child_phone.trim(),
                     };
+                    if (formData.child_email.trim())
+                      payload.child_email = formData.child_email.trim();
+                    if (formData.child_phone.trim())
+                      payload.child_phone = formData.child_phone.trim();
                     if (formData.address.trim())
                       payload.address = formData.address.trim();
                     if (formData.city.trim())

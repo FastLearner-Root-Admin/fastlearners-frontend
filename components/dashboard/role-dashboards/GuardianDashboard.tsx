@@ -4,11 +4,23 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
 import { motion } from "framer-motion";
-import { Clock, Info, Loader2, Package, UserCheck, UserPlus, Users } from "lucide-react";
+import {
+  Bell,
+  Clock,
+  Info,
+  Loader2,
+  Package,
+  UserCheck,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 
 import { getGuardianDashboard, type GuardianDashboardContent } from "@/lib/api/dashboard";
 import { getGuardianChildrenHistory } from "@/lib/api/guardian";
+import { getMotd, isMotdForRole } from "@/lib/api/motd";
 import type { ChildRequestItem } from "@/lib/types/guardian";
+import type { Motd } from "@/lib/types/motd";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -71,6 +83,40 @@ export function GuardianDashboard() {
     [],
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [motd, setMotd] = useState<Motd | null>(null);
+  const [motdDismissed, setMotdDismissed] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    const dismissedKey = `motd_dismissed_${user.id}`;
+    const isDismissed = sessionStorage.getItem(dismissedKey) === "true";
+    setMotdDismissed(isDismissed);
+
+    if (isDismissed) return;
+    const fetchMotd = async () => {
+      try {
+        const res = await getMotd();
+        if (
+          res.success &&
+          res.content?.motd &&
+          isMotdForRole(res.content.motd, "guardian")
+        ) {
+          setMotd(res.content.motd);
+        } else {
+          setMotd(null);
+        }
+      } catch {
+        // Ignore MOTD errors on guardian dashboard
+      }
+    };
+    fetchMotd();
+  }, [user]);
+
+  const handleDismissMotd = () => {
+    if (!user) return;
+    sessionStorage.setItem(`motd_dismissed_${user.id}`, "true");
+    setMotdDismissed(true);
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -115,6 +161,34 @@ export function GuardianDashboard() {
       className="dashboard-spacing"
     >
       <motion.div variants={itemVariants}>
+        {motd && !motdDismissed && (
+          <Card className="mb-6 border-amber-200 bg-amber-50/50 dark:border-amber-900/50 dark:bg-amber-900/20">
+            <CardContent className="flex items-start justify-between p-4">
+              <div className="flex gap-3">
+                <div className="mt-1 rounded-full bg-amber-100 p-2 dark:bg-amber-900/50">
+                  <Bell className="size-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-amber-900 dark:text-amber-100">
+                    {motd.title}
+                  </h4>
+                  <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">
+                    {motd.message}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleDismissMotd}
+                className="text-amber-700 hover:bg-amber-200/50 hover:text-amber-900 dark:text-amber-300 dark:hover:bg-amber-800/50 dark:hover:text-amber-100"
+              >
+                <X className="size-4" />
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         <DismissibleCard
           id="guardian_dashboard_intro"
           title="Welcome to your Guardian Dashboard!"

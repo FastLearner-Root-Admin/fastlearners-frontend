@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner";
 import { useAuthStore } from "@/store/authStore";
 
-import { getMotd } from "@/lib/api/motd";
+import { getMotd, isMotdForRole } from "@/lib/api/motd";
 import { Motd } from "@/lib/types/motd";
 
 import { getDashboard, type DashboardContent } from "@/lib/api/dashboard";
@@ -118,8 +118,14 @@ export function StudentDashboard() {
       if (isDismissed) return;
       try {
         const res = await getMotd();
-        if (res.success && res.content?.motd) {
+        if (
+          res.success &&
+          res.content?.motd &&
+          isMotdForRole(res.content.motd, "student")
+        ) {
           setMotd(res.content.motd);
+        } else {
+          setMotd(null);
         }
       } catch (error) {
         console.error("Failed to fetch MOTD:", error);

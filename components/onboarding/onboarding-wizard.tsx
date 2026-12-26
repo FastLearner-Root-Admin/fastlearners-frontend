@@ -237,22 +237,6 @@ const createOnboardingSchema = (
 
       // Guardian-specific requirements
       if (effectiveRole === "guardian") {
-        // Require child_email and child_phone for guardians
-        if (!data.child_email || data.child_email.trim() === "") {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Child email is required for guardians",
-            path: ["child_email"],
-          });
-        }
-        if (!data.child_phone || data.child_phone.trim() === "") {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Child phone is required for guardians",
-            path: ["child_phone"],
-          });
-        }
-
         // Require gender when not present in profile
         if (
           (profile?.gender === null ||
@@ -1195,7 +1179,9 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   <>
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="child_email">Child&apos;s Email</Label>
+                        <Label htmlFor="child_email">
+                          Child&apos;s Email (optional)
+                        </Label>
                         <Input
                           id="child_email"
                           type="email"
@@ -1210,7 +1196,9 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="child_phone">Child&apos;s Phone</Label>
+                        <Label htmlFor="child_phone">
+                          Child&apos;s Phone (optional)
+                        </Label>
                         <Input
                           id="child_phone"
                           type="tel"
