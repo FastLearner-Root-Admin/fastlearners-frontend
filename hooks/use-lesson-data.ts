@@ -12,6 +12,7 @@ export type ErrorType =
   | "network"
   | "not_found"
   | "unauthorized"
+  | "subscription"
   | "server"
   | "unknown";
 
@@ -63,10 +64,25 @@ export function useLessonData({
     (error: string | null): EnhancedError | null => {
       if (!error) return null;
 
+      const lower = error.toLowerCase();
+
+      if (
+        lower.includes("active subscription") ||
+        lower.includes("please subscribe") ||
+        lower.includes("subscription required")
+      ) {
+        return {
+          type: "subscription",
+          message: "Subscription Required",
+          details: error,
+          canRetry: false,
+        };
+      }
+
       if (
         error.includes("Network Error") ||
-        error.includes("offline") ||
-        error.includes("fetch")
+        lower.includes("offline") ||
+        lower.includes("fetch")
       ) {
         return {
           type: "network",
@@ -76,7 +92,7 @@ export function useLessonData({
           canRetry: true,
         };
       }
-      if (error.includes("404") || error.includes("not found")) {
+      if (error.includes("404") || lower.includes("not found")) {
         return {
           type: "not_found",
           message: "Lesson Not Found",
@@ -85,7 +101,7 @@ export function useLessonData({
           canRetry: false,
         };
       }
-      if (error.includes("401") || error.includes("unauthorized")) {
+      if (error.includes("401") || lower.includes("unauthorized")) {
         return {
           type: "unauthorized",
           message: "Access Denied",
@@ -93,7 +109,7 @@ export function useLessonData({
           canRetry: false,
         };
       }
-      if (error.includes("500") || error.includes("server")) {
+      if (error.includes("500") || lower.includes("server")) {
         return {
           type: "server",
           message: "Server Error",
@@ -103,7 +119,7 @@ export function useLessonData({
       }
       return {
         type: "unknown",
-        message: "Unknown Error",
+        message: "Unable to Load Lesson",
         details: error,
         canRetry: true,
       };

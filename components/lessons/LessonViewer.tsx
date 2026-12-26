@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
+  CreditCard,
+  Lock,
   RefreshCw,
   Wifi,
   WifiOff,
@@ -195,6 +198,43 @@ export function LessonViewer({
 
   // Render: Error State
   if (enhancedError) {
+    if (enhancedError.type === "subscription") {
+      return (
+        <Card className="mx-auto max-w-xl border-amber-200/80 bg-gradient-to-b from-amber-50/50 to-background shadow-sm dark:border-amber-900/40 dark:from-amber-950/20 dark:to-background">
+          <CardContent className="flex flex-col items-center justify-center px-6 py-14 text-center">
+            <div className="mb-5 flex size-16 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-8 ring-amber-50 dark:bg-amber-950/50 dark:text-amber-400 dark:ring-amber-950/25">
+              <Lock className="size-8" />
+            </div>
+            <AlertTitle className="mb-2 text-2xl font-bold tracking-tight text-foreground">
+              {enhancedError.message}
+            </AlertTitle>
+            <p className="mb-7 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {enhancedError.details}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg" onClick={clearError}>
+                <Link href="/dashboard/subscriptions">
+                  <CreditCard className="mr-2 size-4" />
+                  Subscribe Now
+                </Link>
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  clearError();
+                  handleBack();
+                }}
+              >
+                <ArrowLeft className="mr-2 size-4" />
+                Back to Lessons
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
+
     const getErrorIcon = () => {
       switch (enhancedError.type) {
         case "network":
@@ -206,7 +246,7 @@ export function LessonViewer({
         case "not_found":
           return <BookOpen className="size-6" />;
         case "unauthorized":
-          return <AlertCircle className="size-6" />;
+          return <Lock className="size-6" />;
         default:
           return <AlertCircle className="size-6" />;
       }
