@@ -13,7 +13,7 @@ import {
 import { selectConceptScore, useLessonsStore } from "@/lib/store/lessons";
 import { Concept, ConceptDescription } from "@/lib/types/lessons";
 import { cn } from "@/lib/utils";
-import { resolveMediaUrl } from "@/lib/utils/media";
+import { getMediaSrc, resolveMediaUrl } from "@/lib/utils/media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -76,6 +76,14 @@ const ExampleCard = React.memo(
                       <StyledText text={example.problem} />
                     </p>
                   </div>
+                  {getMediaSrc(example) && (
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <LessonImageViewer
+                        src={getMediaSrc(example) ?? ""}
+                        alt={example.title || "Example illustration"}
+                      />
+                    </div>
+                  )}
                 </motion.div>
               ) : (
                 <motion.div
@@ -117,11 +125,13 @@ const ExampleCard = React.memo(
                       <StyledText text={example.answer} />
                     </p>
                   </div>
-                  {resolveMediaUrl(example.image_path) && (
-                    <LessonImageViewer
-                      src={resolveMediaUrl(example.image_path) ?? ""}
-                      alt={example.title || "Example illustration"}
-                    />
+                  {getMediaSrc(example) && (
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <LessonImageViewer
+                        src={getMediaSrc(example) ?? ""}
+                        alt={example.title || "Example illustration"}
+                      />
+                    </div>
                   )}
                   {example.audio_path && (
                     <AudioPlayer
@@ -351,13 +361,26 @@ export const LessonConcept = React.memo(function LessonConcept({
 
         {isExpanded && (
           <CardContent className="space-y-8 p-4 sm:p-6">
+            {getMediaSrc(concept as any) && (
+              <LessonImageViewer
+                src={getMediaSrc(concept as any) ?? ""}
+                alt={concept.title || "Concept illustration"}
+              />
+            )}
+
             {/* Description / Content Section */}
             <div className="space-y-6">
               {renderItems.map((entry, i) => {
                 if (entry.type === "passage") {
                   const { header, passageTitle, body, extraMedia } = entry;
-                  const imagePath = body.image_path || extraMedia?.image_path;
-                  const audioPath = body.audio_path || extraMedia?.audio_path;
+                  const imageSrc =
+                    getMediaSrc(body) ||
+                    getMediaSrc(extraMedia) ||
+                    getMediaSrc(header);
+                  const audioPath =
+                    body.audio_path ||
+                    extraMedia?.audio_path ||
+                    header.audio_path;
 
                   const displayTitle =
                     passageTitle &&
@@ -393,9 +416,9 @@ export const LessonConcept = React.memo(function LessonConcept({
                       )}
 
                       {/* Images for the passage */}
-                      {resolveMediaUrl(imagePath) && (
+                      {imageSrc && (
                         <LessonImageViewer
-                          src={resolveMediaUrl(imagePath) ?? ""}
+                          src={imageSrc}
                           alt={displayTitle || "Passage illustration"}
                         />
                       )}
@@ -416,9 +439,21 @@ export const LessonConcept = React.memo(function LessonConcept({
                   const prevEntry = renderItems[i - 1];
                   const prevHadImage =
                     prevEntry?.type === "normal" &&
-                    Boolean(resolveMediaUrl(prevEntry.item.image_path));
+                    Boolean(getMediaSrc(prevEntry.item));
                   // If preceded by a normal item with an image, it was rendered inline under the image
                   if (prevHadImage) return null;
+
+                  const captionImgSrc = getMediaSrc(entry.item);
+                  if (captionImgSrc) {
+                    return (
+                      <LessonImageViewer
+                        key={i}
+                        src={captionImgSrc}
+                        alt={entry.item.heading || "Concept figure"}
+                        caption={entry.item.heading}
+                      />
+                    );
+                  }
 
                   return (
                     <p
@@ -433,9 +468,11 @@ export const LessonConcept = React.memo(function LessonConcept({
                 // Normal item
                 const desc = entry.item;
                 const nextEntry = renderItems[i + 1];
+                const descImageSrc = getMediaSrc(desc);
                 const hasInlineCaption =
-                  Boolean(resolveMediaUrl(desc.image_path)) &&
-                  nextEntry?.type === "caption";
+                  Boolean(descImageSrc) &&
+                  nextEntry?.type === "caption" &&
+                  !getMediaSrc(nextEntry.item);
 
                 return (
                   <div key={i} className="space-y-3">
@@ -450,9 +487,9 @@ export const LessonConcept = React.memo(function LessonConcept({
                     {desc.description && (
                       <StyledDescriptionText text={desc.description} />
                     )}
-                    {resolveMediaUrl(desc.image_path) && (
+                    {descImageSrc && (
                       <LessonImageViewer
-                        src={resolveMediaUrl(desc.image_path) ?? ""}
+                        src={descImageSrc}
                         alt={desc.heading || "Concept illustration"}
                         caption={
                           hasInlineCaption ? nextEntry.item.heading : undefined

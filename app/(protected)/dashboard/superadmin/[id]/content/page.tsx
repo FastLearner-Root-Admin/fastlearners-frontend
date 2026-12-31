@@ -9,6 +9,7 @@ import {
   getLessonContent,
   type LessonContent,
 } from "@/lib/api/superadmin-lessons";
+import { getMediaSrc } from "@/lib/utils/media";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { DashboardHeader } from "@/components/dashboard/header";
+import { LessonImageViewer } from "@/components/lessons/LessonImageViewer";
 
 export default function LessonContentPage() {
   const params = useParams<{ id: string }>();
@@ -127,6 +129,12 @@ export default function LessonContentPage() {
                           <p className="text-sm leading-relaxed">
                             {d.description}
                           </p>
+                          {getMediaSrc(d) && (
+                            <LessonImageViewer
+                              src={getMediaSrc(d) ?? ""}
+                              alt={d.heading || "Concept illustration"}
+                            />
+                          )}
                           {Array.isArray(d.points) && d.points.length > 0 ? (
                             <ul className="list-disc pl-5 text-sm">
                               {d.points.map((p: string, i: number) => (
@@ -151,6 +159,12 @@ export default function LessonContentPage() {
                                 <div className="text-muted-foreground">
                                   {ex.problem}
                                 </div>
+                                {getMediaSrc(ex) && (
+                                  <LessonImageViewer
+                                    src={getMediaSrc(ex) ?? ""}
+                                    alt={ex.title || "Example illustration"}
+                                  />
+                                )}
                                 <ul className="mt-2 list-decimal pl-5">
                                   {ex.solution_steps?.map(
                                     (s: string, i: number) => (
@@ -181,6 +195,12 @@ export default function LessonContentPage() {
                                 <div className="text-muted-foreground">
                                   {ex.problem}
                                 </div>
+                                {getMediaSrc(ex) && (
+                                  <LessonImageViewer
+                                    src={getMediaSrc(ex) ?? ""}
+                                    alt={ex.title || "Exercise illustration"}
+                                  />
+                                )}
                                 <ul className="mt-2 list-decimal pl-5">
                                   {ex.solution_steps?.map(
                                     (s: string, i: number) => (
@@ -217,6 +237,12 @@ export default function LessonContentPage() {
                         {g.order_index}. {g.lesson_topic}
                       </div>
                       <div className="text-muted-foreground">{g.problem}</div>
+                      {getMediaSrc(g) && (
+                        <LessonImageViewer
+                          src={getMediaSrc(g) ?? ""}
+                          alt={g.lesson_topic || "General exercise illustration"}
+                        />
+                      )}
                       <ul className="mt-2 list-decimal pl-5">
                         {g.solution_steps?.map((s: string, i: number) => (
                           <li key={i}>{s}</li>

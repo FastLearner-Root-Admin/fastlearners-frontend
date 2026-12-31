@@ -5,7 +5,7 @@ import { BookOpen, CheckCircle, PlayCircle, Target } from "lucide-react";
 
 import type { LessonContent as LessonContentType } from "@/lib/types/lessons";
 import { cn } from "@/lib/utils";
-import { resolveMediaUrl } from "@/lib/utils/media";
+import { getMediaSrc } from "@/lib/utils/media";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -199,9 +199,9 @@ export function LessonContent({
                               {desc.description}
                             </p>
                           )}
-                          {resolveMediaUrl(desc.image_path) && (
+                          {getMediaSrc(desc as any) && (
                             <LessonImageViewer
-                              src={resolveMediaUrl(desc.image_path) ?? ""}
+                              src={getMediaSrc(desc as any) ?? ""}
                               alt={desc.heading || "Concept illustration"}
                             />
                           )}
@@ -266,9 +266,9 @@ export function LessonContent({
                             </span>
                           </p>
                         )}
-                        {resolveMediaUrl(example.image_path) && (
+                        {getMediaSrc(example as any) && (
                           <LessonImageViewer
-                            src={resolveMediaUrl(example.image_path) ?? ""}
+                            src={getMediaSrc(example as any) ?? ""}
                             alt={example.title || "Example illustration"}
                           />
                         )}
@@ -303,6 +303,42 @@ export function LessonContent({
             </Card>
           ))}
         </div>
+      )}
+
+      {/* General Exercises */}
+      {content.general_exercises && content.general_exercises.length > 0 && (
+        <Card className="border-2">
+          <CardHeader className="responsive-padding pb-2 sm:pb-3">
+            <CardTitle className="text-lg sm:text-xl">
+              General Exercises
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="responsive-padding space-y-4 pt-0">
+            {content.general_exercises.map((exercise, index) => (
+              <div
+                key={exercise.id || index}
+                className="space-y-3 rounded-lg border bg-muted/40 p-4"
+              >
+                <p className="text-sm font-medium sm:text-base">
+                  {index + 1}. {exercise.problem}
+                </p>
+                {getMediaSrc(exercise as any) && (
+                  <LessonImageViewer
+                    src={getMediaSrc(exercise as any) ?? ""}
+                    alt={exercise.lesson_topic || "General exercise illustration"}
+                  />
+                )}
+                {exercise.audio_path && (
+                  <AudioPlayer
+                    src={exercise.audio_path}
+                    title="Pronunciation / Audio"
+                    className="my-2 border-2"
+                  />
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       )}
 
       {/* Mark Complete Button */}

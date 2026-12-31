@@ -162,7 +162,11 @@ function validateCompletionResponse(response: any, sectionType: SectionType) {
   let isVerified = false;
   let isAllowedWithWarning = false;
 
-  if (response && response.success && response.content?.check?.is_completed) {
+  const isCompletedFlag = Boolean(
+    response?.content?.check?.is_completed ?? response?.content?.is_completed,
+  );
+
+  if (response && response.success && isCompletedFlag) {
     isVerified = true;
   } else if (response?.code === 400) {
     // Handle 400 (flaky API / missing check markers)
@@ -182,6 +186,37 @@ function validateCompletionResponse(response: any, sectionType: SectionType) {
   }
 
   return { isVerified, isAllowedWithWarning };
+}
+
+// Scope section progress per lesson ID so unprefixed keys like "overview"
+// never leak completion state across different lessons
+function switchLessonProgress(
+  selectedLesson: LessonContent | null,
+  sectionProgress: Record<string, SectionProgress>,
+  lessonSectionProgress: Record<number, Record<string, SectionProgress>>,
+  nextLesson: LessonContent,
+) {
+  const updatedMap = { ...lessonSectionProgress };
+  if (selectedLesson?.id && selectedLesson.id !== nextLesson.id) {
+    updatedMap[selectedLesson.id] = sectionProgress;
+  }
+
+  const restoredSectionProgress = updatedMap[nextLesson.id] || {};
+  const validIds = new Set([
+    "overview",
+    ...(nextLesson.concepts?.map((c) => `concept_${c.id}`) || []),
+    "summary_application",
+    "general_exercises",
+  ]);
+  const restoredCompletedSections = Object.entries(restoredSectionProgress)
+    .filter(([id, prog]) => validIds.has(id) && prog?.isCompleted)
+    .map(([id]) => id);
+
+  return {
+    lessonSectionProgress: updatedMap,
+    sectionProgress: restoredSectionProgress,
+    completedSections: restoredCompletedSections,
+  };
 }
 
 // Helper function to check if current user/session is superadmin preview mode
@@ -301,6 +336,7 @@ interface LessonsStore {
 
   // Adaptive learning progress tracking
   sectionProgress: Record<string, SectionProgress>;
+  lessonSectionProgress: Record<number, Record<string, SectionProgress>>;
   exerciseProgress: Record<number, ExerciseProgress>;
   lessonMetadata: Record<number, LessonMetadata>;
 
@@ -473,6 +509,7 @@ export const useLessonsStore = create<LessonsStore>()(
 
         // Adaptive learning progress
         sectionProgress: {},
+        lessonSectionProgress: {},
         exerciseProgress: {},
         lessonMetadata: {},
         exerciseAnswers: {},
@@ -698,10 +735,22 @@ export const useLessonsStore = create<LessonsStore>()(
                   });
                 }
 
+                const {
+                  selectedLesson: prevLesson,
+                  sectionProgress: prevSectionProgress,
+                  lessonSectionProgress: prevLessonSectionProgress,
+                } = get();
+                const progressState = switchLessonProgress(
+                  prevLesson,
+                  prevSectionProgress,
+                  prevLessonSectionProgress,
+                  lesson,
+                );
+
                 set({
                   selectedLesson: lesson,
                   isLoadingLessonContent: false,
-                  completedSections: [],
+                  ...progressState,
                   currentStepIndex: 0,
                   progress: 0,
                   error: null,
@@ -787,10 +836,22 @@ export const useLessonsStore = create<LessonsStore>()(
                   });
                 }
 
+                const {
+                  selectedLesson: prevLesson,
+                  sectionProgress: prevSectionProgress,
+                  lessonSectionProgress: prevLessonSectionProgress,
+                } = get();
+                const progressState = switchLessonProgress(
+                  prevLesson,
+                  prevSectionProgress,
+                  prevLessonSectionProgress,
+                  lesson,
+                );
+
                 set({
                   selectedLesson: lesson,
                   isLoadingLessonContent: false,
-                  completedSections: [],
+                  ...progressState,
                   currentStepIndex: 0,
                   progress: 0,
                   error: null,
@@ -957,12 +1018,16 @@ export const useLessonsStore = create<LessonsStore>()(
                 }
 
                 // --- Single State Update ---
-                set({
+                set((state) => ({
                   completedSections: newCompletedSections,
                   error: null,
                   sectionProgress: newSectionProgress,
+                  lessonSectionProgress: {
+                    ...state.lessonSectionProgress,
+                    [lessonId]: newSectionProgress,
+                  },
                   lessonMetadata: newMetadata,
-                });
+                }));
 
                 // --- Post-Update Effects (Calls) ---
                 get().calculateProgress();
@@ -1231,10 +1296,22 @@ export const useLessonsStore = create<LessonsStore>()(
 
         // UI actions
         setSelectedLesson: (lesson) => {
+          const {
+            selectedLesson: prevLesson,
+            sectionProgress: prevSectionProgress,
+            lessonSectionProgress: prevLessonSectionProgress,
+          } = get();
+          const progressState = switchLessonProgress(
+            prevLesson,
+            prevSectionProgress,
+            prevLessonSectionProgress,
+            lesson,
+          );
+
           set({
             selectedLesson: lesson,
             isLoadingLessonContent: false,
-            completedSections: [],
+            ...progressState,
             currentStepIndex: 0,
             error: null,
           });
@@ -1292,27 +1369,39 @@ export const useLessonsStore = create<LessonsStore>()(
 
         // Adaptive learning actions
         markSectionCompleted: (sectionId, sectionType, score) => {
-          const { selectedLesson, sectionProgress } = get();
+          const {
+            selectedLesson,
+            sectionProgress,
+            lessonSectionProgress,
+            completedSections,
+          } = get();
           if (!selectedLesson) return;
 
           const now = new Date().toISOString();
+          const newSectionProgress = {
+            ...sectionProgress,
+            [sectionId]: {
+              sectionId,
+              sectionType,
+              isCompleted: true,
+              completedAt: now,
+              exercisesCompleted: 0, // Will be updated by exercise tracking
+              exercisesTotal: 0,
+              attempts: (sectionProgress[sectionId]?.attempts || 0) + 1,
+              score,
+            },
+          };
 
-          // Ensure section ID is lesson-scoped (already in correct format: 'overview', 'concept_<id>', etc.)
-          // No need to prefix with lesson ID as sections are already scoped by the selected lesson
+          const newCompletedSections = completedSections.includes(sectionId)
+            ? completedSections
+            : [...completedSections, sectionId];
 
           set({
-            sectionProgress: {
-              ...sectionProgress,
-              [sectionId]: {
-                sectionId,
-                sectionType,
-                isCompleted: true,
-                completedAt: now,
-                exercisesCompleted: 0, // Will be updated by exercise tracking
-                exercisesTotal: 0,
-                attempts: (sectionProgress[sectionId]?.attempts || 0) + 1,
-                score,
-              },
+            sectionProgress: newSectionProgress,
+            completedSections: newCompletedSections,
+            lessonSectionProgress: {
+              ...lessonSectionProgress,
+              [selectedLesson.id]: newSectionProgress,
             },
           });
 
@@ -1452,10 +1541,13 @@ export const useLessonsStore = create<LessonsStore>()(
         },
 
         resetLessonProgress: (lessonId) => {
-          const { lessonMetadata } = get();
+          const { lessonMetadata, lessonSectionProgress } = get();
+          const nextLessonSectionProgress = { ...lessonSectionProgress };
+          delete nextLessonSectionProgress[lessonId];
 
           set({
             sectionProgress: {},
+            lessonSectionProgress: nextLessonSectionProgress,
             exerciseProgress: {},
             lessonMetadata: {
               ...lessonMetadata,
@@ -2166,6 +2258,7 @@ export const useLessonsStore = create<LessonsStore>()(
         partialize: (state) => ({
           // Persist progress data
           sectionProgress: state.sectionProgress,
+          lessonSectionProgress: state.lessonSectionProgress,
           exerciseProgress: state.exerciseProgress,
           lessonMetadata: state.lessonMetadata,
           completedSections: state.completedSections,

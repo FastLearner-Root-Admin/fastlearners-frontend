@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle2, Clock, RotateCcw, X } from "lucide-react";
 import { useLessonsStore } from "@/lib/store/lessons";
 import { Exercise, GeneralExercise } from "@/lib/types/lessons";
 import { cn } from "@/lib/utils";
-import { resolveMediaUrl } from "@/lib/utils/media";
+import { getMediaSrc } from "@/lib/utils/media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 // import { useInView } from "framer-motion"; // Removed to fix infinite loop
@@ -417,9 +417,9 @@ export function ExerciseCard({ exercise, index, onAnswer }: ExerciseCardProps) {
           </p>
         </div>
 
-        {resolveMediaUrl(exercise.image_path) && (
+        {getMediaSrc(exercise as any) && (
           <LessonImageViewer
-            src={resolveMediaUrl(exercise.image_path) ?? ""}
+            src={getMediaSrc(exercise as any) ?? ""}
             alt={
               ("title" in exercise ? exercise.title : null) ||
               "Exercise illustration"

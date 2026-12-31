@@ -77,7 +77,7 @@ export function useLessonNavigation({
           (id) => currentSectionProgress[id]?.isCompleted,
         );
 
-        if (!moved && isLastStep && selectedLesson?.id && !celebrationShown) {
+        if (!moved && isLastStep && selectedLesson?.id) {
           const isSuperAdmin =
             useLessonsStore.getState().isSuperadminMode ||
             userHasRole(useAuthStore.getState().user, "superadmin");
@@ -90,40 +90,107 @@ export function useLessonNavigation({
             return;
           }
 
-          // Self-healing: Check if we can verify missing sections on the fly
+          // Self-healing: Verify any missing sections against backend checks & local exercise progress
           const missing = validSectionIds.filter(
             (id) => !currentSectionProgress[id]?.isCompleted,
           );
           let healedCount = 0;
 
           if (missing.length > 0) {
-            const { markSectionCompleted } = useLessonsStore.getState();
+            const { markSectionCompleted, exerciseProgress } =
+              useLessonsStore.getState();
 
-            // Try to heal missing "passive" sections (Overview, Summary) that might have been skipped or failed to sync
             for (const sectionId of missing) {
               try {
                 let verified = false;
-                if (sectionId === "summary_application") {
+                let sectionType:
+                  | "overview"
+                  | "concept"
+                  | "summary_application"
+                  | "general_exercises" = "overview";
+
+                if (sectionId === "overview") {
+                  sectionType = "overview";
+                  const { checkLessonOverview } =
+                    await import("@/lib/api/lessons");
+                  const res = await checkLessonOverview(selectedLesson.id);
+                  if (
+                    res?.success &&
+                    (res?.content?.check?.is_completed ??
+                      (res?.content as any)?.is_completed)
+                  ) {
+                    verified = true;
+                  }
+                } else if (sectionId === "summary_application") {
+                  sectionType = "summary_application";
                   const { checkLessonSummaryAndApplication } =
                     await import("@/lib/api/lessons");
                   const res = await checkLessonSummaryAndApplication(
                     selectedLesson.id,
                   );
-                  if (res?.success && res?.content?.check?.is_completed)
+                  if (
+                    res?.success &&
+                    (res?.content?.check?.is_completed ??
+                      (res?.content as any)?.is_completed)
+                  ) {
                     verified = true;
-                } else if (sectionId === "overview") {
-                  const { checkLessonOverview } =
-                    await import("@/lib/api/lessons");
-                  const res = await checkLessonOverview(selectedLesson.id);
-                  if (res?.success && res?.content?.check?.is_completed)
+                  }
+                } else if (sectionId.startsWith("concept_")) {
+                  sectionType = "concept";
+                  const conceptId = Number(sectionId.replace("concept_", ""));
+                  const conceptObj = concepts.find((c) => c.id === conceptId);
+                  if (
+                    conceptObj &&
+                    (!conceptObj.exercises?.length ||
+                      conceptObj.exercises.every(
+                        (ex) =>
+                          exerciseProgress[ex.id]?.isCompleted &&
+                          exerciseProgress[ex.id]?.isCorrect,
+                      ))
+                  ) {
                     verified = true;
+                  } else if (conceptId) {
+                    const { checkLessonConcept } =
+                      await import("@/lib/api/lessons");
+                    const res = await checkLessonConcept(
+                      selectedLesson.id,
+                      conceptId,
+                    );
+                    if (
+                      res?.success &&
+                      (res?.content?.check?.is_completed ??
+                        (res?.content as any)?.is_completed)
+                    ) {
+                      verified = true;
+                    }
+                  }
+                } else if (sectionId === "general_exercises") {
+                  sectionType = "general_exercises";
+                  const genExercises = selectedLesson.general_exercises || [];
+                  if (
+                    genExercises.length === 0 ||
+                    genExercises.every(
+                      (ex) => exerciseProgress[ex.id]?.isCompleted,
+                    )
+                  ) {
+                    verified = true;
+                  } else {
+                    const { checkLessonGeneralExercises } =
+                      await import("@/lib/api/lessons");
+                    const res = await checkLessonGeneralExercises(
+                      selectedLesson.id,
+                    );
+                    if (
+                      res?.success &&
+                      (res?.content?.check?.is_completed ??
+                        (res?.content as any)?.is_completed)
+                    ) {
+                      verified = true;
+                    }
+                  }
                 }
 
                 if (verified) {
-                  const sectionType =
-                    sectionId === "overview"
-                      ? "overview"
-                      : "summary_application";
                   markSectionCompleted(sectionId, sectionType);
                   healedCount++;
                 }

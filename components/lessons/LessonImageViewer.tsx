@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { ImageIcon, Maximize2, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  AlertCircle,
+  ImageIcon,
+  Maximize2,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -35,6 +42,11 @@ export function LessonImageViewer({
   const [zoom, setZoom] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalZoom, setModalZoom] = useState(1);
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   const zoomIn = useCallback(() => {
     setZoom((z) => Math.min(MAX_ZOOM, +(z + ZOOM_STEP).toFixed(2)));
@@ -138,14 +150,24 @@ export function LessonImageViewer({
             }}
             className="flex items-center justify-center"
           >
-            <Image
-              src={src}
-              alt={alt}
-              width={800}
-              height={450}
-              className="size-auto max-h-[420px] max-w-full select-none rounded object-contain"
-              unoptimized
-            />
+            {hasError ? (
+              <div className="flex flex-col items-center gap-2 py-6 text-center text-muted-foreground">
+                <AlertCircle className="size-6 text-amber-500" />
+                <p className="text-xs sm:text-sm">
+                  Unable to display this image right now.
+                </p>
+              </div>
+            ) : (
+              <Image
+                src={src}
+                alt={alt}
+                width={800}
+                height={450}
+                className="size-auto max-h-[420px] max-w-full select-none rounded object-contain"
+                onError={() => setHasError(true)}
+                unoptimized
+              />
+            )}
           </div>
         </div>
 
