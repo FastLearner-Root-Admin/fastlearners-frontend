@@ -1,4 +1,4 @@
-import { SidebarNavItem } from "@/types";
+import { SidebarNavItem, UserRole as EnumUserRole } from "@/types";
 
 import { UserRole } from "@/lib/types/auth";
 
@@ -619,6 +619,7 @@ export const globalNavItems: SidebarNavItem[] = [
         href: "/docs",
         icon: "bookOpen",
         title: "Documentation",
+        authorizeOnly: EnumUserRole.SUPERADMIN,
       },
       {
         href: "/support",

@@ -216,6 +216,7 @@ export const ROLE_HIERARCHY: Record<UserRole, number> = {
 export const PROTECTED_ROUTE_PATTERNS = {
   // Superadmin only
   SUPERADMIN: [
+    "/docs",
     "/admin/roles",
     "/admin/users/assign-roles",
     "/admin/system-config",
@@ -249,9 +250,20 @@ export const PROTECTED_ROUTE_PATTERNS = {
 export const PUBLIC_ROUTES = [
   "/",
   "/about",
+  "/blog",
+  "/childrens-data-protection-policy",
   "/contact",
+  "/cookie-policy",
+  "/data-breach-policy",
+  "/data-processing-addendum",
+  "/features",
+  "/guides",
+  "/pricing",
+  "/pricing-refund-policy",
   "/privacy",
+  "/privacy-policy",
   "/terms",
+  "/terms-of-service",
   "/auth/login",
   "/auth/register",
   "/auth/forgot-password",
@@ -260,6 +272,7 @@ export const PUBLIC_ROUTES = [
   "/auth/create-password",
   "/auth/set-role",
   "/auth/role", // Legacy
+  "/auth/google",
   "/parental-consent",
 ];
 

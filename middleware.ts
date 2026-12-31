@@ -161,7 +161,17 @@ export async function middleware(request: NextRequest) {
     });
   }
 
+  const isDocsPath = pathname === "/docs" || pathname.startsWith("/docs/");
+
   // 1. Handle authorization failures (401/403) - treat as unauthenticated
+  // Note: /docs/** returns 404 to non-superadmins (never leaks route existence)
+  if (isDocsPath) {
+    if (!isAuthenticated || userRole !== "superadmin") {
+      return NextResponse.rewrite(new URL("/_not-found/404", request.url));
+    }
+    return NextResponse.next();
+  }
+
   if (userRole === "UNAUTHORIZED") {
     const loginUrl = new URL("/auth/login", request.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
@@ -189,10 +199,13 @@ export async function middleware(request: NextRequest) {
   }
 
   // 3. Allow public routes (only for unauthenticated users to prevent short-circuit)
+  // Note: "/" must match strictly so it doesn't match every path via startsWith("/")
   if (
     !isAuthenticated &&
-    PUBLIC_ROUTES.some(
-      (route) => pathname === route || pathname.startsWith(route),
+    PUBLIC_ROUTES.some((route) =>
+      route === "/"
+        ? pathname === "/"
+        : pathname === route || pathname.startsWith(`${route}/`),
     )
   ) {
     return NextResponse.next();

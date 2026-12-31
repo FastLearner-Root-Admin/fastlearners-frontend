@@ -7,7 +7,6 @@ import { useAuthStore } from "@/store/authStore";
 import {
   Bell,
   CreditCard,
-  Palette,
   Shield,
   User,
   UserCog,
@@ -44,11 +43,6 @@ export default function SettingsLayout({
   const navItems = [
     { title: "Profile", href: "/dashboard/settings/profile", icon: User },
     { title: "Account", href: "/dashboard/settings/account", icon: Shield },
-    {
-      title: "Appearance",
-      href: "/dashboard/settings/appearance",
-      icon: Palette,
-    },
     {
       title: "Notifications",
       href: "/dashboard/settings/notifications",
